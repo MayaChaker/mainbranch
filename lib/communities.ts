@@ -133,3 +133,13 @@ export async function listRecentMembers(
     },
   ]);
 }
+
+export async function listUserCommunities(userId: string): Promise<CommunityListItem[]> {
+  const memberships = await Membership.find({ userId: new Types.ObjectId(userId) }).select("communityId").lean();
+  if (memberships.length === 0) return [];
+  return Community.aggregate<CommunityListItem>([
+    { $match: { _id: { $in: memberships.map((m) => m.communityId) } } },
+    { $sort: { name: 1 } },
+    ...withMemberCount(),
+  ]);
+}

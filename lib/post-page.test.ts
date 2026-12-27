@@ -50,13 +50,14 @@ async function setup() {
 
 describe("getPostBySlug", () => {
   it("returns the full post with its author and community", async () => {
-    const { post } = await setup();
+    const { post, author } = await setup();
 
     const result = await getPostBySlug("hooks");
 
     expect(result).toMatchObject({
       id: post._id.toString(),
       title: "Hooks",
+      authorId: author._id.toString(),
       content: "## Hooks\n\nUse them well.",
       coverImage: "/seed/covers/hooks.jpg",
       author: { name: "Sara Khalil", username: "sara-khalil", headline: "Frontend developer", image: "/seed/avatars/sara.svg" },

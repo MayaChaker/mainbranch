@@ -113,6 +113,7 @@ export async function countPostsByCommunity(): Promise<Record<string, number>> {
 
 export type PostDetails = Omit<PostPreview, "authorName" | "authorImage"> & {
   content: string;
+  authorId: string;
   author: { name: string; username: string | null; headline: string; image: string | null };
 };
 
@@ -155,6 +156,7 @@ export async function getPostBySlug(slug: string): Promise<PostDetails | null> {
         slug: 1,
         excerpt: 1,
         content: 1,
+        authorId: { $toString: "$authorId" },
         createdAt: { $dateToString: { date: "$createdAt" } },
         coverImage: { $ifNull: ["$coverImage", null] },
         topics: 1,
