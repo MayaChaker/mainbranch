@@ -10,6 +10,7 @@ import { Comments } from "@/components/posts/Comments";
 import { Markdown } from "@/components/posts/Markdown";
 import { PostOwnerActions } from "@/components/posts/PostOwnerActions";
 import { Avatar } from "@/components/ui/Avatar";
+import { AuthorLink } from "@/components/profile/AuthorLink";
 import { PostDate } from "@/components/ui/PostDate";
 
 export const revalidate = 300;
@@ -54,7 +55,7 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-4">
           <Avatar name={post.author.name} src={post.author.image} size={40} />
           <div className="flex min-w-0 flex-col">
-            <span className="font-medium">{post.author.name}</span>
+            <AuthorLink name={post.author.name} username={post.author.username} className="font-medium" />
             <span className="text-[13px] text-text-subtle">
               {post.author.headline || (post.author.username ? `@${post.author.username}` : "Developer")}
             </span>

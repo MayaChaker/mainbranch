@@ -2,6 +2,7 @@ import Image from "next/image";
 import { communityColor } from "@/components/communities/CommunityIcon";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
+import { AuthorLink } from "@/components/profile/AuthorLink";
 import { PostDate } from "@/components/ui/PostDate";
 import type { PostPreview } from "@/lib/posts";
 
@@ -11,7 +12,7 @@ export function PostRow({ post }: { post: PostPreview }) {
       <Avatar name={post.authorName} src={post.authorImage} size={40} square />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-text-subtle">
-          <span className="font-medium text-text">{post.authorName}</span>
+          <AuthorLink name={post.authorName} username={post.authorUsername} className="font-medium text-text" />
           <span>in</span>
           <Link
             href={`/communities/${post.community.slug}`}

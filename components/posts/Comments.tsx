@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Avatar } from "@/components/ui/Avatar";
+import { AuthorLink } from "@/components/profile/AuthorLink";
 import { PostDate } from "@/components/ui/PostDate";
 import type { CommentView } from "@/lib/comments";
 import { MAX_COMMENT_LENGTH } from "@/schemas/comments";
@@ -131,7 +132,7 @@ export function Comments({ postId, slug, initialComments }: CommentsProps) {
               <Avatar name={comment.author.name} src={comment.author.image} size={32} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-text-subtle">
-                  <span className="font-medium text-text">{comment.author.name}</span>
+                  <AuthorLink name={comment.author.name} username={comment.author.username} className="font-medium text-text" />
                   <PostDate date={comment.createdAt} />
                   {comment.authorId === userId && (
                     <button
