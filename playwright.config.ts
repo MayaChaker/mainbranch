@@ -15,5 +15,9 @@ export default defineConfig({
     command: "npm run build && npx tsx e2e/server.ts",
     url: baseURL,
     timeout: 300_000,
+    // Build without the real database, like CI: the home page skips its data
+    // instead of waiting for Atlas. e2e/server.ts then starts the app on the
+    // in-memory database with its own MONGODB_URI.
+    env: { MONGODB_URI: "" },
   },
 });
