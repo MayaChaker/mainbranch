@@ -106,6 +106,12 @@ function previews(match: Record<string, unknown>, skip: number, limit: number): 
   ]);
 }
 
+// Previews for a known list of posts (for example bookmarks). Order is up to the caller.
+export function listPostPreviewsByIds(ids: Types.ObjectId[]): Promise<PostPreview[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return previews({ _id: { $in: ids } }, 0, ids.length);
+}
+
 export async function countPostsByCommunity(): Promise<Record<string, number>> {
   const rows = await Post.aggregate<{ _id: Types.ObjectId; count: number }>([
     { $group: { _id: "$communityId", count: { $sum: 1 } } },
