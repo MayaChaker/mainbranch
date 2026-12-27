@@ -13,22 +13,23 @@ export function Navbar() {
           <nav aria-label="Main" className="hidden items-center gap-1 font-mono text-[13px] lg:flex">
             <NavLink href="/" variant="top">~/feed</NavLink>
             <NavLink href="/communities" exact={false} variant="top">~/communities</NavLink>
+            <NavLink href="/blogs" exact={false} variant="top">~/posts</NavLink>
           </nav>
           <form
-            action="/communities"
+            action="/blogs"
             role="search"
             className="flex w-full max-w-[360px] items-center gap-2.5 rounded-control border border-border bg-surface px-3.5 py-2 font-mono text-[13px] text-text-subtle transition-colors focus-within:border-accent"
           >
             <span aria-hidden="true" className="text-accent-text">❯</span>
             <label htmlFor="site-search" className="sr-only">
-              Search communities
+              Search posts
             </label>
             <input
               id="site-search"
               name="search"
               type="search"
               maxLength={50}
-              placeholder="grep communities"
+              placeholder="grep posts"
               className="w-full bg-transparent text-text placeholder:text-text-subtle focus:outline-none"
             />
           </form>
