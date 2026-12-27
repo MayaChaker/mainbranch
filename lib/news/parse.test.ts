@@ -97,6 +97,13 @@ describe("parseFeed", () => {
     expect(parseFeed(xml, { ...source, kind: "news" })[0].label).toBe("news");
   });
 
+  it("leaves the summary empty when the source's description is not a summary", () => {
+    const xml = rss(`<item><title>Story</title><link>https://news.example/1</link><pubDate>Tue, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Article URL: https://news.example/1 Comments URL: https://hn.example/2</description></item>`);
+
+    expect(parseFeed(xml, { ...source, summary: false })[0].summary).toBe("");
+  });
+
   it("skips items without a title, a link or a valid date", () => {
     const xml = rss(`
       <item><link>https://x.dev/1</link><pubDate>Tue, 23 Dec 2026 00:00:00 GMT</pubDate></item>

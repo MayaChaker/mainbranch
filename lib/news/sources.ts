@@ -14,6 +14,8 @@ export type NewsSource = {
   previews?: boolean;
   // Only keep titles that match, for feeds that mix in noise.
   include?: RegExp;
+  // false when the feed's description is not a summary (HN puts links there).
+  summary?: false;
 };
 
 export const NEWS_SOURCES: NewsSource[] = [
@@ -27,7 +29,6 @@ export const NEWS_SOURCES: NewsSource[] = [
   { id: "google-ai", name: "Google", url: "https://blog.google/technology/ai/rss/", topic: "ai", community: "ai", kind: "official" },
   { id: "github-blog", name: "GitHub", url: "https://github.blog/feed/", topic: "devops", community: "devops", kind: "official" },
   { id: "docker-blog", name: "Docker", url: "https://www.docker.com/blog/feed/", topic: "devops", community: "devops", kind: "official" },
-  { id: "flutter", name: "Flutter", url: "https://github.com/flutter/flutter/releases.atom", topic: "mobile", community: "mobile", kind: "official" },
   { id: "react-native", name: "React Native", url: "https://github.com/facebook/react-native/releases.atom", topic: "mobile", community: "mobile", kind: "official" },
-  { id: "hn", name: "Hacker News", url: "https://hnrss.org/frontpage", topic: "ai", community: "ai", kind: "news" },
+  { id: "hn", name: "Hacker News", url: "https://hnrss.org/frontpage", topic: "ai", community: "ai", kind: "news", summary: false },
 ];

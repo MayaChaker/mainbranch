@@ -74,7 +74,7 @@ function toStory(node: Node, source: NewsSource): ParsedStory | null {
   return {
     url,
     title,
-    summary: shorten(cleanText(html)),
+    summary: source.summary === false ? "" : shorten(cleanText(html)),
     image: imageOf(node, html),
     publishedAt,
     label: isPreview ? "preview" : source.kind,
@@ -121,7 +121,7 @@ function imageOf(node: Node, html: string): string | null {
 
 // Only http(s). A feed could hold javascript: or data: links, and these end up
 // in an href or src on our page.
-function safeUrl(raw: string): string | null {
+export function safeUrl(raw: string): string | null {
   try {
     const url = new URL(raw.trim());
     return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
