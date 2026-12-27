@@ -17,6 +17,13 @@ export const E2E_POST = {
   topics: ["react", "testing"] as ("react" | "testing")[],
 };
 
+// One account per project for the settings test, which changes the profile.
+// The shared E2E_USER stays untouched, so other tests can rely on it.
+export const E2E_SETTINGS_USERS = {
+  desktop: { id: "665f00000000000000000011", name: "Desktop Settings", email: "desktop.settings@example.com", username: "desktop-settings" },
+  mobile: { id: "665f00000000000000000012", name: "Mobile Settings", email: "mobile.settings@example.com", username: "mobile-settings" },
+};
+
 // A second post, so desktop and mobile can each bookmark their own post at the same time.
 export const E2E_SECOND_POST = {
   title: "Notes on saving posts for later",
