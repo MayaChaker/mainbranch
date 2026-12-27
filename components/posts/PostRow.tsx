@@ -23,8 +23,11 @@ export function PostRow({ post }: { post: PostPreview }) {
           <span aria-hidden="true">·</span>
           <PostDate date={post.createdAt} />
         </p>
-        {/* Post pages arrive in Milestone 5; until then the title is plain text. */}
-        <h3 className="text-[17px] font-semibold leading-snug tracking-tight">{post.title}</h3>
+        <h3 className="text-[17px] font-semibold leading-snug tracking-tight">
+          <Link href={`/blogs/${post.slug}`} className="hover:text-accent-text">
+            {post.title}
+          </Link>
+        </h3>
         <p className="line-clamp-2 leading-relaxed text-text-muted">{post.excerpt}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-text-subtle">
           {post.topics.length > 0 && (

@@ -8,3 +8,11 @@ export const E2E_USER = {
   email: "test.developer@example.com",
   username: "test-developer",
 };
+
+export const E2E_POST = {
+  title: "Testing a comment flow",
+  slug: "testing-a-comment-flow",
+  excerpt: "A post that exists only in the end-to-end database.",
+  content: "## Hello\n\nThis post has **Markdown** and <script>alert(1)</script> raw HTML.",
+  topics: ["react", "testing"] as ("react" | "testing")[],
+};
