@@ -40,7 +40,7 @@ async function createCommunity(name: string) {
 }
 
 async function join(communityId: mongoose.Types.ObjectId, name: string, day: number) {
-  const user = await User.create({ email: `${name}@example.com`, name });
+  const user = await User.create({ email: `${name}@example.com`, name, image: `/seed/avatars/${name}.svg` });
   await Membership.create({
     userId: user._id,
     communityId,
@@ -84,6 +84,7 @@ describe("listRecentMembers", () => {
     const result = await listRecentMembers(react._id.toString(), 2);
 
     expect(result.map((m) => m.name)).toEqual(["Omar", "Lea"]);
+    expect(result[0].image).toBe("/seed/avatars/Omar.svg");
   });
 });
 

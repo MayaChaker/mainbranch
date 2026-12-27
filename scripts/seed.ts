@@ -4,7 +4,7 @@ import { User } from "@/models/User";
 import { seedCommunities } from "@/lib/seed-communities";
 import { Membership } from "@/models/Membership";
 import { Post } from "@/models/Post";
-import { COMMUNITIES, DEMO_USER, POSTS } from "./seed-data";
+import { COMMUNITIES, DEMO_AUTHORS, POSTS } from "./seed-data";
 
 const UPSERT = {
   upsert: true,
@@ -19,33 +19,31 @@ async function seed() {
     throw new Error("Refusing to seed the production database.");
   }
   console.log(`Seeding ${dbName}...`);
-  const user = await User.findOneAndUpdate(
-    { email: DEMO_USER.email },
-    { $set: DEMO_USER },
-    UPSERT,
-  );
-  if (!user) {
-    throw new Error("Demo user was not saved.");
+  const authorIds = new Map<string, mongoose.Types.ObjectId>();
+  for (const author of DEMO_AUTHORS) {
+    const user = await User.findOneAndUpdate({ email: author.email }, { $set: author }, UPSERT);
+    if (!user) throw new Error(`Demo user ${author.email} was not saved.`);
+    authorIds.set(author.email, user._id);
   }
   const communityIds = await seedCommunities(COMMUNITIES);
-  for (const { communitySlug, ...post } of POSTS) {
+  for (const { communitySlug, authorEmail, ...post } of POSTS) {
     const communityId = communityIds.get(communitySlug);
-    if (!communityId) {
-      throw new Error(`Unknown community : ${communitySlug}`);
-    }
+    const authorId = authorIds.get(authorEmail);
+    if (!communityId) throw new Error(`Unknown community: ${communitySlug}`);
+    if (!authorId) throw new Error(`Unknown author: ${authorEmail}`);
     await Membership.updateOne(
-      { userId: user._id, communityId },
-      { $setOnInsert: { userId: user._id, communityId } },
+      { userId: authorId, communityId },
+      { $setOnInsert: { userId: authorId, communityId } },
       { upsert: true },
     );
     await Post.updateOne(
       { slug: post.slug },
-      { $set: { ...post, authorId: user._id, communityId } },
+      { $set: { ...post, authorId, communityId } },
       { upsert: true, runValidators: true },
     );
   }
   console.log(
-    `Done: 1 user, ${COMMUNITIES.length} communities, ${POSTS.length} posts.`,
+    `Done: ${DEMO_AUTHORS.length} users, ${COMMUNITIES.length} communities, ${POSTS.length} posts.`,
   );
 }
 seed()
