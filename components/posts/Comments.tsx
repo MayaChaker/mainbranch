@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -23,6 +23,20 @@ export function Comments({ postId, slug, initialComments }: CommentsProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const userId = session?.user?.id;
+
+  // The page around this list is cached; fetch the latest comments once it is on screen.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/posts/${postId}/comments`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { comments: CommentView[] } | null) => {
+        if (!cancelled && data) setComments(data.comments);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [postId]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

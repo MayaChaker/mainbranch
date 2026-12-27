@@ -10,7 +10,7 @@ vi.mock("@/auth", () => ({ auth: vi.fn(async () => session.current) }));
 vi.mock("@/lib/db", () => ({ connectDB: vi.fn(async () => undefined) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const { POST } = await import("./route");
+const { GET, POST } = await import("./route");
 const { DELETE } = await import("../../../comments/[id]/route");
 
 let replSet: MongoMemoryReplSet;
@@ -116,5 +116,22 @@ describe("DELETE /api/comments/[id]", () => {
     const id = await commentBy(userId);
     expect((await remove(id)).status).toBe(204);
     expect(await Comment.countDocuments()).toBe(0);
+  });
+});
+
+describe("GET /api/posts/[id]/comments", () => {
+  it("lists the comments for anyone, signed in or not", async () => {
+    await post({ content: "First" });
+    session.current = null;
+
+    const response = await GET(new Request("http://localhost/api"), { params: Promise.resolve({ id: postId }) });
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).comments.map((c: { content: string }) => c.content)).toEqual(["First"]);
+  });
+
+  it("returns 404 for a post that does not exist", async () => {
+    const response = await GET(new Request("http://localhost/api"), { params: Promise.resolve({ id: "not-an-id" }) });
+    expect(response.status).toBe(404);
   });
 });

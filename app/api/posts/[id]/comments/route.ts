@@ -2,13 +2,23 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
-import { addComment } from "@/lib/comments";
+import { addComment, listComments } from "@/lib/comments";
 import { Post } from "@/models/Post";
 import { commentInputSchema } from "@/schemas/comments";
 
 type Context = { params: Promise<{ id: string }> };
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+// Public: the post page is cached, so its comment list asks here for the latest ones.
+export async function GET(_request: Request, context: Context) {
+  const { id } = await context.params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Post not found." }, { status: 404 });
+  await connectDB();
+  const exists = await Post.exists({ _id: id });
+  if (!exists) return NextResponse.json({ error: "Post not found." }, { status: 404 });
+  return NextResponse.json({ comments: await listComments(id) }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request, context: Context) {
   const session = await auth();

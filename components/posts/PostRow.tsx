@@ -46,6 +46,7 @@ export function PostRow({ post }: { post: PostPreview }) {
           width={176}
           height={112}
           sizes="176px"
+          unoptimized={post.coverImage.startsWith("http")}
           className="hidden h-28 w-44 shrink-0 self-center rounded-control border border-border object-cover sm:block"
         />
       )}

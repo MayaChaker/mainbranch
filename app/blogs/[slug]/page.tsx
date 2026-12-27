@@ -8,6 +8,7 @@ import { listComments } from "@/lib/comments";
 import { CommunityIcon } from "@/components/communities/CommunityIcon";
 import { Comments } from "@/components/posts/Comments";
 import { Markdown } from "@/components/posts/Markdown";
+import { PostOwnerActions } from "@/components/posts/PostOwnerActions";
 import { Avatar } from "@/components/ui/Avatar";
 import { PostDate } from "@/components/ui/PostDate";
 
@@ -38,6 +39,7 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
   return (
     <article className="mx-auto flex max-w-[760px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
       <header className="flex flex-col gap-5">
+        <div className="flex items-center justify-between gap-3">
         <Link
           href={`/communities/${post.community.slug}`}
           className="flex w-fit items-center gap-2 rounded-full border border-border px-2.5 py-1 font-mono text-[13px] text-text-muted transition-colors hover:border-border-strong hover:text-text"
@@ -45,6 +47,8 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
           <CommunityIcon slug={post.community.slug} name={post.community.name} size={20} />
           {post.community.slug}/
         </Link>
+          <PostOwnerActions postId={post.id} slug={post.slug} authorId={post.authorId} />
+        </div>
         <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.03em] md:text-[44px]">{post.title}</h1>
         <p className="text-lg leading-relaxed text-text-muted">{post.excerpt}</p>
         <div className="flex flex-wrap items-center gap-3 border-y border-border py-4">
@@ -70,6 +74,7 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
           width={1200}
           height={630}
           priority
+          unoptimized={post.coverImage.startsWith("http")}
           sizes="(max-width: 760px) 100vw, 760px"
           className="aspect-[1200/630] w-full rounded-container border border-border object-cover"
         />
