@@ -7,6 +7,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // The file cache of transformed modules broke runs on Windows after new
+    // test files were added ("reading 'config'"). The suite is fast without it.
+    fsModuleCache: false,
     include: ["{lib,schemas,app}/**/*.test.ts"],
   },
 });
