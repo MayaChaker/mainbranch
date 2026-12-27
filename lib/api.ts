@@ -21,9 +21,10 @@ export async function readJson(request: Request): Promise<{ ok: true; body: unkn
   }
 }
 
-// Cached pages that show a post: home, the post itself and its community.
-export function refreshPostPages(slug: string, communitySlug: string) {
+// Cached pages that show a post: home, the post itself, its community and the author's profile.
+export function refreshPostPages(slug: string, communitySlug: string, authorUsername?: string) {
   revalidatePath("/");
   revalidatePath(`/blogs/${slug}`);
   if (communitySlug) revalidatePath(`/communities/${communitySlug}`);
+  if (authorUsername) revalidatePath(`/profile/${authorUsername}`);
 }

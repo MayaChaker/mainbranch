@@ -15,6 +15,7 @@ export type PostPreview = {
   excerpt: string;
   createdAt: string;
   authorName: string;
+  authorUsername: string | null;
   community: { name: string; slug: string };
   coverImage: string | null;
   authorImage: string | null;
@@ -25,11 +26,11 @@ export type PostPreview = {
 
 export async function listLatestPosts(
   limit: number,
-  { communityId }: { communityId?: string } = {},
+  { communityId, authorId }: { communityId?: string; authorId?: string } = {},
 ): Promise<PostPreview[]> {
-  const match = communityId
-    ? { communityId: new Types.ObjectId(communityId) }
-    : {};
+  const match: Record<string, unknown> = {};
+  if (communityId) match.communityId = new Types.ObjectId(communityId);
+  if (authorId) match.authorId = new Types.ObjectId(authorId);
   return previews(match, 0, limit);
 }
 
@@ -81,6 +82,7 @@ function previews(match: Record<string, unknown>, skip: number, limit: number): 
             { $ifNull: [{ $first: "$author.username" }, "A developer"] },
           ],
         },
+        authorUsername: { $ifNull: [{ $first: "$author.username" }, null] },
         community: { $first: "$community" },
         coverImage: { $ifNull: ["$coverImage", null] },
         authorImage: { $ifNull: [{ $first: "$author.image" }, null] },

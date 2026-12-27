@@ -21,6 +21,6 @@ export async function POST(request: Request) {
   if (result.status === "no-community") return errorResponse(400, "Choose a community.", { communityId: ["Choose a community."] });
   if (result.status === "not-member") return errorResponse(403, "Join this community before posting in it.");
 
-  refreshPostPages(result.post.slug, result.communitySlug);
+  refreshPostPages(result.post.slug, result.communitySlug, session.user?.username);
   return NextResponse.json({ post: result.post }, { status: 201 });
 }
