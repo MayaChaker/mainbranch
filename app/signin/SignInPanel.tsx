@@ -36,13 +36,13 @@ const PROVIDERS: { id: Provider; name: string; Icon: () => React.JSX.Element; cl
     id: "github",
     name: "GitHub",
     Icon: GitHubIcon,
-    className: "bg-accent text-on-accent hover:bg-accent-hover",
+    className: "bg-text text-bg hover:bg-white",
   },
   {
     id: "google",
     name: "Google",
     Icon: GoogleIcon,
-    className: "border border-border bg-surface text-text hover:border-accent",
+    className: "border border-border-strong bg-surface text-text hover:bg-surface-muted",
   },
 ];
 
@@ -54,7 +54,7 @@ function ProviderButton({ provider }: { provider: (typeof PROVIDERS)[number] }) 
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className={`flex w-full items-center justify-center gap-3 rounded-control px-5 py-3.5 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-wait disabled:opacity-70 ${provider.className}`}
+      className={`flex w-full items-center justify-center gap-3 rounded-control px-4 py-2.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70 ${provider.className}`}
     >
       {pending ? (
         <span
@@ -79,7 +79,7 @@ export function SignInPanel() {
       {error && (
         <p
           role="alert"
-          className="rounded-control border border-error-bg/40 bg-error-bg/10 px-4 py-3 text-sm text-error-text"
+          className="rounded-control border border-error-bg/30 bg-error-bg/5 px-3.5 py-2.5 text-[13px] leading-relaxed text-error-text"
         >
           {ERROR_MESSAGES[error] ?? DEFAULT_ERROR}
         </p>

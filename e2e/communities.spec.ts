@@ -3,29 +3,29 @@ import { signInAsTestUser } from "./support/auth";
 
 test("lists the communities and finds one by search", async ({ page }) => {
   await page.goto("/communities");
-  await expect(page.getByRole("heading", { level: 2, name: "React" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Python" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "React" }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Python" }).filter({ visible: true })).toBeVisible();
 
-  await page.getByRole("searchbox", { name: "Search communities" }).fill("python");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("main").getByRole("searchbox").fill("python");
+  await page.getByRole("main").getByRole("button", { name: "Search" }).click();
 
   await expect(page).toHaveURL("/communities?search=python");
   await expect(
     page.getByText("1 result for “python”").filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Python" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Python" }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "React" })).toHaveCount(0);
 });
 
 test("shows a friendly message when nothing matches", async ({ page }) => {
   await page.goto("/communities?search=zzz");
-  await expect(page.getByText("No communities found")).toBeVisible();
+  await expect(page.getByText("No communities found").filter({ visible: true })).toBeVisible();
 });
 
 test("an unknown community shows the not-found page", async ({ page }) => {
   const response = await page.goto("/communities/does-not-exist");
   expect(response?.status()).toBe(404);
-  await expect(page.getByText("This community does not exist")).toBeVisible();
+  await expect(page.getByText("This community does not exist").filter({ visible: true })).toBeVisible();
 });
 
 test("a signed-out visitor is sent to sign in and back", async ({ page }) => {

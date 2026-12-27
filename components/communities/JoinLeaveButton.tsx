@@ -19,9 +19,9 @@ function memberLabel(count: number) {
 }
 
 const baseClass =
-  "inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70";
+  "inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70";
 const joinClass = `${baseClass} bg-accent text-on-accent hover:bg-accent-hover`;
-const leaveClass = `${baseClass} border border-border bg-bg text-text hover:border-error-bg hover:text-error-text`;
+const leaveClass = `${baseClass} border border-border-strong bg-surface text-text hover:border-error-bg hover:text-error-text`;
 
 export function JoinLeaveButton({
   communityId,
@@ -86,7 +86,7 @@ export function JoinLeaveButton({
     action = (
       <span
         aria-hidden="true"
-        className="inline-block h-[48px] w-[150px] animate-pulse rounded-control bg-surface-strong"
+        className="inline-block h-[38px] w-[140px] animate-pulse rounded-control bg-surface-muted"
       />
     );
   } else {
@@ -122,7 +122,7 @@ export function JoinLeaveButton({
 
   return (
     <>
-      <p className="text-sm text-text-muted" aria-live="polite">
+      <p className="text-text-muted" aria-live="polite">
         <strong className="font-semibold text-text">{memberLabel(count)}</strong>
       </p>
       <div className="w-full sm:ml-auto sm:w-auto">{action}</div>

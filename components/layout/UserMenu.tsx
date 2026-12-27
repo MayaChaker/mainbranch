@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
+import { Avatar } from "@/components/ui/Avatar";
 
 type UserMenuProps = {
   name: string;
@@ -10,7 +11,7 @@ type UserMenuProps = {
 };
 
 const itemClass =
-  "rounded-control px-2 py-1.5 text-left text-sm text-text-muted hover:bg-bg hover:text-text";
+  "rounded-md px-2.5 py-2 text-left text-text-muted hover:bg-surface-muted hover:text-text";
 
 export function UserMenu({ name, username }: UserMenuProps) {
   const [open, setOpen] = useState(false);
@@ -41,15 +42,17 @@ export function UserMenu({ name, username }: UserMenuProps) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="text-sm text-text hover:text-accent-text"
+        aria-label={name}
+        className="flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
-        {name}
+        <Avatar name={name} size={34} />
       </button>
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className="absolute right-0 z-20 mt-2 flex w-48 flex-col gap-0.5 rounded-container border border-border bg-surface p-2"
+          className="absolute right-0 z-40 mt-2 flex w-52 flex-col gap-0.5 rounded-container border border-border bg-surface p-1.5 shadow-lg"
         >
+          <p className="truncate px-2.5 pb-2 pt-1.5 font-semibold">{name}</p>
           <Link href="/dashboard" className={itemClass}>
             Dashboard
           </Link>

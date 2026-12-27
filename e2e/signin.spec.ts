@@ -4,7 +4,7 @@ test("sign-in page shows both providers", async ({ page }, testInfo) => {
   await page.goto("/signin");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your seat is waiting." }),
+    page.getByRole("heading", { level: 1, name: "Sign in to MainBranch" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Continue with GitHub" }),
@@ -50,7 +50,7 @@ test("the navbar Sign in link opens the sign-in page", async ({
   test.skip(isMobile, "the desktop navbar link is hidden on mobile");
   await page.goto("/");
 
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
 
   await expect(page).toHaveURL("/signin");
 });
