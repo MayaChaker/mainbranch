@@ -91,6 +91,17 @@ describe("parseFeed", () => {
     expect(parseFeed(xml, { ...source, include: /^ai@/ }).map((s) => s.title)).toEqual(["ai@6.1.0"]);
   });
 
+  it("puts the project name before a bare version title", () => {
+    const xml = atom(`
+      <entry><title>v2.1.358</title><link href="https://x.dev/1"/><updated>2026-12-24T00:00:00Z</updated></entry>
+      <entry><title>Claude Code goes GA</title><link href="https://x.dev/2"/><updated>2026-12-23T00:00:00Z</updated></entry>`);
+
+    expect(parseFeed(xml, { ...source, titlePrefix: "Claude Code" }).map((s) => s.title)).toEqual([
+      "Claude Code v2.1.358",
+      "Claude Code goes GA",
+    ]);
+  });
+
   it("labels stories from news sites as news", () => {
     const xml = rss(`<item><title>Story</title><link>https://news.example/1</link><pubDate>Tue, 23 Dec 2026 00:00:00 GMT</pubDate></item>`);
 

@@ -59,7 +59,8 @@ export function parseFeed(xml: string, source: NewsSource): ParsedStory[] {
 }
 
 function toStory(node: Node, source: NewsSource): ParsedStory | null {
-  const title = cleanText(text(node.title));
+  const rawTitle = cleanText(text(node.title));
+  const title = source.titlePrefix && /^v?\d/.test(rawTitle) ? `${source.titlePrefix} ${rawTitle}` : rawTitle;
   const url = safeUrl(linkOf(node));
   const publishedAt = new Date(text(node.pubDate ?? node.published ?? node.updated ?? node["dc:date"]));
 

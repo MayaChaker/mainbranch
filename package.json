@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:communities": "tsx --env-file=.env.local scripts/seed-communities.ts",
+    "news:sync": "tsx --env-file=.env.local scripts/sync-news.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

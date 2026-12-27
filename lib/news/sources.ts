@@ -16,6 +16,8 @@ export type NewsSource = {
   include?: RegExp;
   // false when the feed's description is not a summary (HN puts links there).
   summary?: false;
+  // Release feeds title an entry "v2.1.358"; this puts "Claude Code" before it.
+  titlePrefix?: string;
 };
 
 export const NEWS_SOURCES: NewsSource[] = [
@@ -23,12 +25,22 @@ export const NEWS_SOURCES: NewsSource[] = [
   { id: "react-blog", name: "React", url: "https://react.dev/rss.xml", topic: "react", community: "react", kind: "official" },
   { id: "node-releases", name: "Node.js", url: "https://nodejs.org/en/feed/releases.xml", topic: "nodejs", community: "nodejs", kind: "official", previews: true },
   { id: "python-blog", name: "Python", url: "https://blog.python.org/feeds/posts/default", topic: "python", community: "python", kind: "official" },
-  { id: "claude-code", name: "Anthropic", url: "https://github.com/anthropics/claude-code/releases.atom", topic: "ai", community: "ai", kind: "official" },
+  { id: "claude-code", name: "Anthropic", url: "https://github.com/anthropics/claude-code/releases.atom", topic: "ai", community: "ai", kind: "official", titlePrefix: "Claude Code" },
   { id: "huggingface", name: "Hugging Face", url: "https://huggingface.co/blog/feed.xml", topic: "ai", community: "ai", kind: "official" },
   { id: "openai", name: "OpenAI", url: "https://openai.com/news/rss.xml", topic: "ai", community: "ai", kind: "official" },
   { id: "google-ai", name: "Google", url: "https://blog.google/technology/ai/rss/", topic: "ai", community: "ai", kind: "official" },
   { id: "github-blog", name: "GitHub", url: "https://github.blog/feed/", topic: "devops", community: "devops", kind: "official" },
   { id: "docker-blog", name: "Docker", url: "https://www.docker.com/blog/feed/", topic: "devops", community: "devops", kind: "official" },
-  { id: "react-native", name: "React Native", url: "https://github.com/facebook/react-native/releases.atom", topic: "mobile", community: "mobile", kind: "official" },
-  { id: "hn", name: "Hacker News", url: "https://hnrss.org/frontpage", topic: "ai", community: "ai", kind: "news", summary: false },
+  { id: "react-native", name: "React Native", url: "https://github.com/facebook/react-native/releases.atom", topic: "mobile", community: "mobile", kind: "official", titlePrefix: "React Native" },
+  {
+    id: "hn",
+    name: "Hacker News",
+    url: "https://hnrss.org/frontpage",
+    topic: "ai",
+    community: "ai",
+    kind: "news",
+    summary: false,
+    // The front page is about everything; keep the AI stories only.
+    include: /\b(AI|LLMs?|GPT|Claude|OpenAI|Anthropic|Gemini|Llama|agents?|models?|ML)\b/i,
+  },
 ];

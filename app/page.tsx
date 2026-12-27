@@ -3,17 +3,20 @@ import { CommunityIcon } from "@/components/communities/CommunityIcon";
 import { getHomeData } from "@/lib/home";
 import { Hero } from "@/components/home/Hero";
 import { JoinCard } from "@/components/layout/SessionCards";
+import { WhatsNew } from "@/components/news/WhatsNew";
 import { PostRow } from "@/components/posts/PostRow";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const { communities, posts, postCounts } = await getHomeData();
+  const { communities, posts, postCounts, stories } = await getHomeData();
 
   return (
     <>
       <Hero communities={communities} postCounts={postCounts} />
+
+      <WhatsNew stories={stories} />
 
       <div className="mx-auto grid max-w-[1240px] items-start gap-6 px-4 py-10 md:px-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="latest-title" className="overflow-hidden rounded-container border border-border bg-surface">
