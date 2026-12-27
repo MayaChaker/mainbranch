@@ -956,6 +956,9 @@ For each model: fields, who owns it, embed or reference and why, and which query
 | POST | /api/posts/[id]/bookmark | Signed in | — | 201 saved · 200 if already saved | 401, 404 |
 | DELETE | /api/posts/[id]/bookmark | Signed in | — | 204 | 401, 404 |
 
+- Update (implementation): `GET /api/bookmarks` was not built. /bookmarks and /dashboard are Server Components that call `lib/bookmarks` directly (rule above), and nothing in the browser needs the list. An endpoint nobody calls is extra code to test and secure. It can be added if a client-side list is ever needed.
+- Update (implementation): the dashboard has no separate "Quick actions" row. Each action is already one click away on the page (Write a post in the header, Edit profile in the "Complete your profile" box, View all bookmarks / communities on their panels), so a second row would repeat the same buttons.
+
 **Profile**
 
 | Method | Path | Auth | Input (Zod) | Success | Errors |
