@@ -52,6 +52,16 @@ body {
   font-size: 14px;
 }
 
+/* One visible focus style for keyboard users on every link and button.
+   :focus-visible shows it for the keyboard, not for mouse clicks. In the base
+   layer, so a component can still choose its own (inputs change their border). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+}
+
 /* Post content written in Markdown. */
 .markdown { font-size: 16px; line-height: 1.75; color: var(--text-muted); }
 .markdown > * + * { margin-top: 1.1em; }
