@@ -36,10 +36,14 @@ export function PostRow({ post, footer }: { post: PostPreview; footer?: ReactNod
           {post.topics.length > 0 && (
             <span className="text-text-muted">{post.topics.slice(0, 3).map((topic) => `#${topic}`).join("  ")}</span>
           )}
-          <span className="ml-auto">
-            {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
+          {/* One group, so on small screens "1 min read" never wraps alone onto its own line. */}
+          <span className="ml-auto flex items-center gap-2 whitespace-nowrap">
+            <span>
+              {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{post.readMinutes} min read</span>
           </span>
-          <span>{post.readMinutes} min read</span>
         </div>
         {footer}
       </div>
