@@ -5,7 +5,7 @@ import { Community } from "@/models/Community";
 import { Membership } from "@/models/Membership";
 import { Post } from "@/models/Post";
 import { User } from "@/models/User";
-import { getCommunityBySlug, listRecentMembers } from "./communities";
+import { getCommunityBySlug, listRecentMembers, listUserCommunities } from "./communities";
 import { listLatestPosts } from "./posts";
 
 let replSet: MongoMemoryReplSet;
@@ -40,7 +40,7 @@ async function createCommunity(name: string) {
 }
 
 async function join(communityId: mongoose.Types.ObjectId, name: string, day: number) {
-  const user = await User.create({ email: `${name}@example.com`, name });
+  const user = await User.create({ email: `${name}@example.com`, name, image: `/seed/avatars/${name}.svg` });
   await Membership.create({
     userId: user._id,
     communityId,
@@ -84,6 +84,7 @@ describe("listRecentMembers", () => {
     const result = await listRecentMembers(react._id.toString(), 2);
 
     expect(result.map((m) => m.name)).toEqual(["Omar", "Lea"]);
+    expect(result[0].image).toBe("/seed/avatars/Omar.svg");
   });
 });
 
@@ -106,5 +107,23 @@ describe("listLatestPosts in one community", () => {
     const result = await listLatestPosts(5, { communityId: react._id.toString() });
 
     expect(result.map((p) => p.title)).toEqual(["Hooks"]);
+  });
+});
+
+describe("listUserCommunities", () => {
+  it("returns only the communities the user joined, by name", async () => {
+    const react = await createCommunity("React");
+    const python = await createCommunity("Python");
+    await createCommunity("Go");
+    const user = await join(react._id, "Sara", 1);
+    await Membership.create({ userId: user._id, communityId: python._id });
+
+    const result = await listUserCommunities(user._id.toString());
+
+    expect(result.map((c) => c.name)).toEqual(["Python", "React"]);
+  });
+
+  it("is empty for a user with no communities", async () => {
+    expect(await listUserCommunities(new mongoose.Types.ObjectId().toString())).toEqual([]);
   });
 });

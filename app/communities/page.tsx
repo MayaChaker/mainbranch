@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/db";
-import { listCommunities } from "@/lib/communities";
-import { User } from "@/models/User";
-import { communitiesQuerySchema } from "@/schemas/communities";
-import { CommunityCard } from "@/components/communities/CommunityCard";
-import { CommunitySearch } from "@/components/communities/CommunitySearch";
-import { DeveloperScene } from "@/components/illustrations/DeveloperScene";
+import { listCommunities, listPopularCommunities } from "@/lib/communities";
+import { communitiesQuerySchema, MAX_SEARCH_LENGTH } from "@/schemas/communities";
+import { CommunityRow } from "@/components/communities/CommunityRow";
+import { PageShell } from "@/components/layout/PageShell";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 
@@ -27,7 +25,7 @@ function communitiesHref(search: string | undefined, page: number) {
   return query ? `/communities?${query}` : "/communities";
 }
 
-const linkClass = "text-sm font-medium text-accent-text underline-offset-4 hover:underline";
+const linkClass = "font-medium text-accent-text hover:underline";
 
 export default async function CommunitiesPage({
   searchParams,
@@ -41,97 +39,86 @@ export default async function CommunitiesPage({
 
   const { search, page } = parsed.data;
   await connectDB();
-  const [{ items, totalPages, total }, developers] = await Promise.all([
+  const [{ items, totalPages, total }, sidebar] = await Promise.all([
     listCommunities({ search, page }),
-    User.estimatedDocumentCount(),
+    listPopularCommunities(8),
   ]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-10 md:px-16 md:py-14">
-      <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_480px]">
-        <div className="flex flex-col gap-5">
-          <p className="font-mono text-xs text-brass-text">~/communities</p>
-          <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.02em] text-accent-text md:text-[56px]">
-            Developers are already talking.{" "}
-            <em className="text-brass-text">Pull up a chair.</em>
-          </h1>
-          <p className="max-w-[480px] leading-relaxed text-text-muted">
-            Each community is a small room around one craft. Read freely. Join
-            to post, comment and save what you want to read later.
-          </p>
-          <p className="text-sm text-text-muted">
-            <strong className="font-semibold text-text">
-              {developers.toLocaleString("en-US")}{" "}
-              {developers === 1 ? "developer" : "developers"}
-            </strong>{" "}
-            on MainBranch
-          </p>
-          <CommunitySearch search={search} />
-          {search && (
-            <p className="text-sm text-text-muted">
+    <PageShell communities={sidebar}>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Communities</h1>
+        <p className="text-text-muted">Small groups around one technology or topic. Join one to post and comment.</p>
+      </div>
+
+      <form action="/communities" role="search" className="flex gap-2">
+        <label htmlFor="community-search" className="sr-only">
+          Search communities
+        </label>
+        <div className="flex flex-1 items-center gap-2.5 rounded-control border border-border bg-surface px-3.5 text-text-subtle focus-within:border-accent">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="community-search"
+            name="search"
+            type="search"
+            defaultValue={search}
+            maxLength={MAX_SEARCH_LENGTH}
+            placeholder="Filter by name or description"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-text placeholder:text-text-subtle focus:outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          className="rounded-control bg-accent px-4 py-2.5 font-medium text-on-accent transition-colors hover:bg-accent-hover"
+        >
+          Search
+        </button>
+      </form>
+
+      <div className="overflow-hidden rounded-container border border-border bg-surface">
+        <div className="flex items-center justify-between border-b border-border px-5 py-3.5 text-[13px] text-text-subtle">
+          {search ? (
+            <p>
               {total} {total === 1 ? "result" : "results"} for “{search}” ·{" "}
               <Link href="/communities" className={linkClass}>
                 Clear search
               </Link>
             </p>
+          ) : (
+            <p className="text-[15px] font-semibold text-text">
+              All communities <span className="font-normal text-text-subtle">({total})</span>
+            </p>
           )}
-        </div>
-        <DeveloperScene className="hidden lg:block" />
-      </section>
-
-      <section className="flex flex-col gap-5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-[28px] text-accent-text">
-            Choose your room
-          </h2>
-          <p className="font-mono text-xs text-text-muted">
-            {total} {total === 1 ? "community" : "communities"}
-          </p>
+          <p>A–Z</p>
         </div>
 
         {items.length > 0 ? (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((community, index) => (
-              <CommunityCard
-                key={community.id}
-                community={community}
-                index={index}
-              />
+          <ul>
+            {items.map((community) => (
+              <CommunityRow key={community.id} community={community} />
             ))}
           </ul>
         ) : total > 0 ? (
           <EmptyState
             title="This page is empty"
             description={`There are only ${totalPages} pages of communities.`}
-            action={
-              <Link href={communitiesHref(search, 1)} className={linkClass}>
-                Go to the first page
-              </Link>
-            }
+            action={<Link href={communitiesHref(search, 1)} className={linkClass}>Go to the first page</Link>}
           />
         ) : search ? (
           <EmptyState
             title="No communities found"
             description={`Nothing matches “${search}”. Try a technology name like React or Python.`}
-            action={
-              <Link href="/communities" className={linkClass}>
-                Show all communities
-              </Link>
-            }
+            action={<Link href="/communities" className={linkClass}>Show all communities</Link>}
           />
         ) : (
-          <EmptyState
-            title="No communities yet"
-            description="Communities will appear here once they are added."
-          />
+          <EmptyState title="No communities yet" description="Communities will appear here once they are added." />
         )}
+      </div>
 
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          hrefForPage={(target) => communitiesHref(search, target)}
-        />
-      </section>
-    </div>
+      <Pagination page={page} totalPages={totalPages} hrefForPage={(target) => communitiesHref(search, target)} />
+    </PageShell>
   );
 }

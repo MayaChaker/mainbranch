@@ -5,18 +5,10 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Providers } from "./providers";
 
-const fraunces = localFont({
-  variable: "--font-fraunces",
-  src: [
-    { path: "./fonts/fraunces.woff2", weight: "400 500", style: "normal" },
-    { path: "./fonts/fraunces-italic.woff2", weight: "400 500", style: "italic" },
-  ],
-});
-
 const inter = localFont({
   variable: "--font-inter",
   src: "./fonts/inter.woff2",
-  weight: "400 600",
+  weight: "400 700",
 });
 
 const jetbrainsMono = localFont({
@@ -35,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>

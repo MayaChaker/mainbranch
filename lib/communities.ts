@@ -92,7 +92,7 @@ export async function listCommunities({
   };
 }
 
-export type MemberPreview = { id: string; name: string };
+export type MemberPreview = { id: string; name: string; image: string | null };
 
 export async function getCommunityBySlug(
   slug: string,
@@ -118,7 +118,7 @@ export async function listRecentMembers(
         from: User.collection.name,
         localField: "userId",
         foreignField: "_id",
-        pipeline: [{ $project: { _id: 0, name: 1, username: 1 } }],
+        pipeline: [{ $project: { _id: 0, name: 1, username: 1, image: 1 } }],
         as: "user",
       },
     },
@@ -128,7 +128,18 @@ export async function listRecentMembers(
         _id: 0,
         id: { $toString: "$userId" },
         name: { $ifNull: ["$user.name", "$user.username"] },
+        image: { $ifNull: ["$user.image", null] },
       },
     },
+  ]);
+}
+
+export async function listUserCommunities(userId: string): Promise<CommunityListItem[]> {
+  const memberships = await Membership.find({ userId: new Types.ObjectId(userId) }).select("communityId").lean();
+  if (memberships.length === 0) return [];
+  return Community.aggregate<CommunityListItem>([
+    { $match: { _id: { $in: memberships.map((m) => m.communityId) } } },
+    { $sort: { name: 1 } },
+    ...withMemberCount(),
   ]);
 }

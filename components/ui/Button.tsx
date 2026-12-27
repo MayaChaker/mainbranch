@@ -6,7 +6,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
   secondary:
     "bg-transparent text-accent-text border border-accent hover:bg-surface",
-  ghost: "bg-transparent text-text-muted hover:bg-surface-strong hover:text-text",
+  ghost: "bg-transparent text-text-muted hover:bg-surface-muted hover:text-text",
   destructive: "bg-error-bg text-white hover:opacity-90",
 };
 

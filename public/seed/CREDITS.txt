@@ -1,0 +1,11 @@
+Demo images for the development seed only. Production never gets demo users or posts (decision 022).
+
+covers/  Photos from Unsplash (https://unsplash.com), free to use under the Unsplash License.
+  server-components-data-fetching.jpg  https://unsplash.com/photos/1461749280684-dccba630e2f6
+  git-branching-solo.jpg               https://unsplash.com/photos/1555066931-4365d14bab8c
+  caching-mongodb-connection.jpg       https://unsplash.com/photos/1607799279861-4dd421887fb3
+  planning-before-code.jpg             https://unsplash.com/photos/1504639725590-34d0984388bd
+  python-scripts-to-django.jpg         https://unsplash.com/photos/1515879218367-8466d910aaa4
+
+avatars/  "Notionists" by Zoish, CC0 1.0, generated with DiceBear (https://www.dicebear.com).
+  Illustrations on purpose: demo accounts must not use photos of real people.

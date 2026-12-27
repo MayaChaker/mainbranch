@@ -7,7 +7,7 @@ type PaginationProps = {
 };
 
 const linkClass =
-  "font-mono text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-accent-text";
+  "rounded-control border border-border-strong bg-surface px-3 py-1.5 font-medium hover:border-accent hover:text-accent-text";
 
 export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
   if (totalPages <= 1) return null;
@@ -15,7 +15,7 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
   return (
     <nav
       aria-label="Pagination"
-      className="mt-10 flex items-center justify-between"
+      className="flex items-center justify-between"
     >
       {page > 1 ? (
         <Link href={hrefForPage(page - 1)} className={linkClass}>
@@ -24,7 +24,7 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
       ) : (
         <span />
       )}
-      <p className="font-mono text-xs text-text-muted">
+      <p className="text-[13px] text-text-subtle">
         Page {page} of {totalPages}
       </p>
       {page < totalPages ? (

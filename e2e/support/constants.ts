@@ -8,3 +8,27 @@ export const E2E_USER = {
   email: "test.developer@example.com",
   username: "test-developer",
 };
+
+export const E2E_POST = {
+  title: "Testing a comment flow",
+  slug: "testing-a-comment-flow",
+  excerpt: "A post that exists only in the end-to-end database.",
+  content: "## Hello\n\nThis post has **Markdown** and <script>alert(1)</script> raw HTML.",
+  topics: ["react", "testing"] as ("react" | "testing")[],
+};
+
+// One account per project for the settings test, which changes the profile.
+// The shared E2E_USER stays untouched, so other tests can rely on it.
+export const E2E_SETTINGS_USERS = {
+  desktop: { id: "665f00000000000000000011", name: "Desktop Settings", email: "desktop.settings@example.com", username: "desktop-settings" },
+  mobile: { id: "665f00000000000000000012", name: "Mobile Settings", email: "mobile.settings@example.com", username: "mobile-settings" },
+};
+
+// A second post, so desktop and mobile can each bookmark their own post at the same time.
+export const E2E_SECOND_POST = {
+  title: "Notes on saving posts for later",
+  slug: "notes-on-saving-posts-for-later",
+  excerpt: "Another post that exists only in the end-to-end database.",
+  content: "A short post used by the bookmark tests.",
+  topics: ["testing"] as "testing"[],
+};

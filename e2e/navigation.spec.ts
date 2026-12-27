@@ -7,12 +7,12 @@ test("mobile menu opens and closes after a link click", async ({
   test.skip(!isMobile, "the menu exists only on mobile");
   await page.goto("/");
 
-  const signIn = page.getByRole("link", { name: "Sign in" });
+  const signIn = page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true });
   await expect(signIn).toBeHidden();
 
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(signIn).toBeVisible();
 
-  await page.getByRole("link", { name: "Explore", exact: true }).click();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(signIn).toBeHidden();
 });

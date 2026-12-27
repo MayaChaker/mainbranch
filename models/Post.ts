@@ -19,6 +19,7 @@ const postSchema = new Schema(
     },
     excerpt: { type: String, required: true, trim: true },
     content: { type: String, required: true },
+    coverImage: { type: String, trim: true },
     topics: { type: [{ type: String, enum: [...TOPICS] }], default: [] },
     communityId: {
       type: Schema.Types.ObjectId,

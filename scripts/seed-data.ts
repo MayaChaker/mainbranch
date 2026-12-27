@@ -8,17 +8,36 @@ type SeedPost = {
   content: string;
   topics: Topic[];
   communitySlug: string;
+  authorEmail: string;
+  coverImage: string;
 };
-export const DEMO_USER = {
-  name: "MainBranch Team",
-  email: "team@example.com",
-  username: "mainbranch-team",
-  headline: "Sample content for development",
-  bio: "This account holds the sample posts created by the seed script.",
-  skills: ["nextjs", "mongodb"],
+type SeedAuthor = {
+  name: string;
+  email: string;
+  username: string;
+  headline: string;
+  bio: string;
+  skills: string[];
+  image: string;
 };
 
+// Demo accounts for the development database only (production refuses the seed).
+// Their pictures are illustrations, not photos of real people.
+export const DEMO_AUTHORS: SeedAuthor[] = [
+  { name: "MainBranch Team", email: "team@example.com", username: "mainbranch-team", headline: "Sample content for development", bio: "This account holds sample posts created by the seed script.", skills: ["nextjs", "mongodb"], image: "/seed/avatars/mainbranch-team.svg" },
+  { name: "Sara Khalil", email: "sara@example.com", username: "sara-khalil", headline: "Frontend developer", bio: "Sample account.", skills: ["react", "nextjs"], image: "/seed/avatars/sara-khalil.svg" },
+  { name: "Omar Saad", email: "omar@example.com", username: "omar-saad", headline: "DevOps engineer", bio: "Sample account.", skills: ["docker", "git"], image: "/seed/avatars/omar-saad.svg" },
+  { name: "Karim Haddad", email: "karim@example.com", username: "karim-haddad", headline: "Backend developer", bio: "Sample account.", skills: ["nodejs", "mongodb"], image: "/seed/avatars/karim-haddad.svg" },
+  { name: "Lea Mansour", email: "lea@example.com", username: "lea-mansour", headline: "Python developer", bio: "Sample account.", skills: ["python", "django"], image: "/seed/avatars/lea-mansour.svg" },
+];
+
 export const COMMUNITIES: SeedCommunity[] = [
+  {
+    name: "Next.js",
+    slug: "nextjs",
+    description: "The App Router, Server Components, caching and deploying Next.js apps.",
+    topics: ["nextjs", "react", "typescript"],
+  },
   {
     name: "React",
     slug: "react",
@@ -62,6 +81,8 @@ export const POSTS: SeedPost[] = [
   {
     title: "Why Server Components changed how I fetch data",
     slug: "server-components-data-fetching",
+    authorEmail: "sara@example.com",
+    coverImage: "/seed/covers/server-components-data-fetching.jpg",
     excerpt:
       "Reading data directly on the server removed a whole layer of loading states from my pages.",
     content: [
@@ -86,6 +107,8 @@ export const POSTS: SeedPost[] = [
   {
     title: "Caching a MongoDB connection in serverless functions",
     slug: "caching-mongodb-connection",
+    authorEmail: "karim@example.com",
+    coverImage: "/seed/covers/caching-mongodb-connection.jpg",
     excerpt:
       "Without a cached connection, every request and every hot reload opens a new one.",
     content: [
@@ -103,6 +126,8 @@ export const POSTS: SeedPost[] = [
   {
     title: "Git branching for solo developers",
     slug: "git-branching-solo",
+    authorEmail: "omar@example.com",
+    coverImage: "/seed/covers/git-branching-solo.jpg",
     excerpt:
       "Working alone is not a reason to push to main. Branches and pull requests keep main deployable.",
     content: [
@@ -119,6 +144,8 @@ export const POSTS: SeedPost[] = [
   {
     title: "What I learned planning a project before writing code",
     slug: "planning-before-code",
+    authorEmail: "team@example.com",
+    coverImage: "/seed/covers/planning-before-code.jpg",
     excerpt:
       "Routes, data model and API contract first. The code was faster to write once those were clear.",
     content: [
@@ -132,5 +159,24 @@ export const POSTS: SeedPost[] = [
     ].join("\n"),
     topics: ["career"],
     communitySlug: "career",
+  },
+  {
+    title: "From scripts to Django without rewriting everything",
+    slug: "python-scripts-to-django",
+    authorEmail: "lea@example.com",
+    coverImage: "/seed/covers/python-scripts-to-django.jpg",
+    excerpt:
+      "I kept my old scripts as management commands and moved one feature at a time.",
+    content: [
+      "## Start small",
+      "",
+      "Each script became a Django management command, so nothing had to be rewritten at once.",
+      "",
+      "## Then the web part",
+      "",
+      "One view at a time, with tests for the old behaviour first.",
+    ].join("\n"),
+    topics: ["python", "django"],
+    communitySlug: "python",
   },
 ];

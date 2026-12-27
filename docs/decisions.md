@@ -157,3 +157,35 @@ Decision: the app moves from the dark olive theme to a light theme: ivory backgr
 Why: the dark direction was rejected in review several times. Thirteen mockups were compared on a design canvas, and this one ("F3 — realistic and inviting") was chosen because it feels organised and welcoming and shows what happens inside a community. The colors are semantic tokens, so the switch changed the values in `globals.css` and almost no component code.
 Rejected: the dark olive theme (felt cold and generic); bold multi-colored cards (looked like a template); black and gold "luxury" styles (too formal for a community); fake activity and member numbers on the live site: the design shows them only where real data exists (member counts now, latest posts after Milestone 5).
 Replaces: the dark palette and Newsreader font in planning 3.6.5.
+
+## 024 — Product layout instead of a landing page
+
+Date: 2026-12-27
+Decision: the app uses a product layout: a white header with search and the account actions, a left menu (Home, Communities, Bookmarks and the community list), a feed of posts in the middle and a right column with suggestions. Neutral light colors (zinc greys on #F6F6F4), one green accent (#15803D), Inter for all text and JetBrains Mono for topics only. Radius 8px for controls and 10px for panels. No illustrations, no decorative fonts. Dates are shown as fixed dates, because pages are cached.
+Why: the ivory design from decision 023 still read as a demo: a marketing hero, a cartoon illustration, many rounded cards and playful copy. Real community products open on content. Three options were compared on a design canvas, and this one was chosen.
+Rejected: a publication layout (better for reading, weaker for communities); a dark developer-tool theme (harder to read for long posts).
+Replaces: decision 023 (palette, Fraunces, illustration and animations).
+
+## 025 — Obsidian: a dark developer world
+
+Date: 2026-12-27
+Decision: the app uses a dark "Obsidian" theme on top of the product layout from decision 024: near-black background (#050607), dark panels, one green accent (#3DDC97), Inter and JetBrains Mono. The home page opens with plain copy and a git graph of the site drawn from real data: `main` in the middle, one branch per community and one commit dot per post, shown with a light CSS 3D tilt. Then the latest posts and the community list. Developer habits show in small places: communities written as `react/`, the search placeholder "grep communities", the `~/feed` menu.
+Why: the light product layout was clear but felt plain. The goal is a place that feels made for developers and looks premium. Five mockups were compared on a design canvas and this one was chosen. A review of the first build found template habits (two-tone headline, pulsing badge, numbered feature grid, glow buttons, a decorative cube, a marquee, a closing CTA banner, three-part slogans, a fake post hash). They were removed: every element now shows real data or has a job.
+Rejected: a landing page with a feature grid and a decorative 3D cube (read as generated); a terminal-only look (harder to read for long posts); a violet "aurora" glass theme (felt less like a developer tool); a 3D orbit hero (more motion than the content needs).
+Update (same day): the hero shows a realistic, interactive 3D Earth made with three.js. A custom shader blends the NASA Blue Marble day image with the NASA city lights at night along the line where the sun sets, adds sun glint on the oceans and a thin blue rim; clouds are drawn in code from noise. The canvas is transparent, so the planet sits on the page background, with a soft blue halo as its edge. Tech hubs (Beirut included) and arcs between them use the community colours. Drag to spin, hover a hub to see its name. The hubs are well-known tech cities, not user locations: MainBranch does not store where users live. three.js and the two images (about 2 MB) load only in the browser, after the page, so the cached page stays fast; without WebGL a flat glow shows instead, and motion stops when reduced motion is on. Image credits are in public/earth/CREDITS.txt. Rejected: a flat git graph and a dotted globe (read as plain lines and dots); React Three Fiber (one more layer to learn and explain for a single scene).
+Replaces: the light colors of decision 024. The layout and the shared grid stay.
+
+Update (same day): the accent changed from the bright #3DDC97 to a darker forest green taken from the land on the globe: #2F6F3E for buttons, #3A8249 on hover and #7BC285 for green text on the dark background. The bright green looked loud next to the realistic Earth. Each community shows its real technology logo (React, Next.js, Node.js, Python, Docker from Simple Icons, CC0) in its brand colour; Mobile and Career have simple outline icons because they are not one technology. Demo posts use free Unsplash photos and demo authors use illustrated avatars (DiceBear, CC0), not photos of real people; credits are in public/seed/CREDITS.txt.
+
+## 026 — Profile changes refresh the cached pages and the session
+
+Date: 2026-12-27
+Decision: `PATCH /api/users/me` saves only the fields that changed. A bio, headline or skills change refreshes only `/profile/[username]`. A name or username change refreshes every cached page (`revalidatePath("/", "layout")`), because the name and the profile link appear on posts, comments and community pages. After a save, `/settings` calls `update()` from Auth.js; the `jwt` callback then reads the name and username again from the database and ignores any data sent from the browser. Posting, editing, deleting, joining and leaving refresh the author's profile page.
+Why: the profile is ISR (decision 001), so without this it would show old data for up to five minutes, and links in the menu would point to the old username. Reading the database instead of trusting `update()` data means nobody can put another username in their session.
+Rejected: making the profile page dynamic (every visit would hit the database for a page that rarely changes); trusting the data passed to `update()` (Auth.js warns that it comes from the client).
+
+## 027 — Vitest without the file module cache
+
+Date: 2026-12-27
+Decision: `fsModuleCache: false` in vitest.config.mts.
+Why: Vitest 5 caches transformed files in node_modules/.vitest-cache by default. On Windows, runs failed after new test files were added ("Cannot read properties of undefined (reading 'config')") until the cache was deleted. Without the cache the whole suite takes about 13 seconds instead of 4, which is fine for correct results.

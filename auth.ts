@@ -16,11 +16,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/signin",
   },
   callbacks: {
-    async jwt({ token, user }) {
-      if (user?.id) {
+    async jwt({ token, user, trigger }) {
+      // On sign-in, and when /settings calls update() after a save.
+      // update() can send data from the browser; we ignore it and read the database.
+      const userId = user?.id ?? (trigger === "update" ? token.sub : undefined);
+      if (userId) {
         await connectDB();
-        const saved = await User.findById(user.id).select("username").lean();
+        const saved = await User.findById(userId).select("name username").lean();
         token.username = saved?.username ?? undefined;
+        if (trigger === "update" && saved?.name) token.name = saved.name;
       }
       return token;
     },
