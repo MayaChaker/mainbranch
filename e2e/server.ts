@@ -5,7 +5,7 @@ import { seedCommunities } from "@/lib/seed-communities";
 import { User } from "@/models/User";
 import { Post } from "@/models/Post";
 import { COMMUNITIES } from "../scripts/seed-data";
-import { E2E_AUTH_SECRET, E2E_PORT, E2E_POST, E2E_USER } from "./support/constants";
+import { E2E_AUTH_SECRET, E2E_PORT, E2E_POST, E2E_SECOND_POST, E2E_USER } from "./support/constants";
 
 async function main() {
   const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
@@ -19,11 +19,13 @@ async function main() {
     email: E2E_USER.email,
     username: E2E_USER.username,
   });
-  await Post.create({
-    ...E2E_POST,
-    communityId: communityIds.get("react"),
-    authorId: new mongoose.Types.ObjectId(E2E_USER.id),
-  });
+  for (const post of [E2E_POST, E2E_SECOND_POST]) {
+    await Post.create({
+      ...post,
+      communityId: communityIds.get("react"),
+      authorId: new mongoose.Types.ObjectId(E2E_USER.id),
+    });
+  }
   await mongoose.disconnect();
 
   const server = spawn("npx", ["next", "start", "-p", String(E2E_PORT)], {

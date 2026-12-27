@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { communityColor } from "@/components/communities/CommunityIcon";
 import Link from "next/link";
@@ -6,7 +7,8 @@ import { AuthorLink } from "@/components/profile/AuthorLink";
 import { PostDate } from "@/components/ui/PostDate";
 import type { PostPreview } from "@/lib/posts";
 
-export function PostRow({ post }: { post: PostPreview }) {
+// footer: optional extra line under the post, for example "Saved Dec 3 · Remove".
+export function PostRow({ post, footer }: { post: PostPreview; footer?: ReactNode }) {
   return (
     <article className="flex gap-4 border-b border-border px-6 py-5 transition-colors last:border-b-0 hover:bg-surface-muted/60">
       <Avatar name={post.authorName} src={post.authorImage} size={40} square />
@@ -39,6 +41,7 @@ export function PostRow({ post }: { post: PostPreview }) {
           </span>
           <span>{post.readMinutes} min read</span>
         </div>
+        {footer}
       </div>
       {post.coverImage && (
         <Image

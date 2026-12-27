@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import { getPostBySlug } from "@/lib/posts";
 import { listComments } from "@/lib/comments";
 import { CommunityIcon } from "@/components/communities/CommunityIcon";
+import { BookmarkButton } from "@/components/posts/BookmarkButton";
 import { Comments } from "@/components/posts/Comments";
 import { Markdown } from "@/components/posts/Markdown";
 import { PostOwnerActions } from "@/components/posts/PostOwnerActions";
@@ -65,6 +66,7 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
             <span aria-hidden="true">·</span>
             {post.readMinutes} min read
           </p>
+          <BookmarkButton postId={post.id} slug={post.slug} />
         </div>
       </header>
 
