@@ -9,6 +9,8 @@ import { STORY_DATE, STORY_LABELS } from "./story-meta";
 import { StoryImage } from "./StoryImage";
 
 const TOPIC_ORDER = ["ai", "nextjs", "react", "nodejs", "python", "devops", "mobile"];
+// On phones the cards stack in one column; nine of them make a very long page.
+const PHONE_LIMIT = 4;
 
 type WhatsNewProps = {
   stories: StoryCard[];
@@ -18,6 +20,7 @@ type WhatsNewProps = {
 
 export function WhatsNew({ stories, commentCounts = {} }: WhatsNewProps) {
   const [topic, setTopic] = useState("all");
+  const [expanded, setExpanded] = useState(false);
 
   const topics = TOPIC_ORDER.filter((t) => stories.some((s) => s.topic === t));
   const shown = topic === "all" ? stories : stories.filter((s) => s.topic === topic);
@@ -63,12 +66,24 @@ export function WhatsNew({ stories, commentCounts = {} }: WhatsNewProps) {
       </div>
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((story) => (
-          <li key={story.id}>
+        {shown.map((story, i) => (
+          // Hidden with CSS on small screens only: laptops always see every card,
+          // and the server and the browser render the same list.
+          <li key={story.id} className={!expanded && i >= PHONE_LIMIT ? "max-sm:hidden" : undefined}>
             <StoryCardView story={story} comments={commentCounts[story.id] ?? 0} />
           </li>
         ))}
       </ul>
+
+      {!expanded && shown.length > PHONE_LIMIT && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="min-h-11 rounded-control border border-border-strong font-medium text-text hover:bg-surface-muted sm:hidden"
+        >
+          Show {shown.length - PHONE_LIMIT} more stories
+        </button>
+      )}
         </>
       )}
     </section>
