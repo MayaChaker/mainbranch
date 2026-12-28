@@ -9,4 +9,6 @@ export const STORY_LABELS: Record<StoryLabel, { text: string; className: string 
 
 // Same text on the server and in the browser, whatever their time zones.
 export const STORY_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+// With the year, for lists that mix old and new stories (search results).
+export const STORY_DATE_YEAR = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 export const STORY_DATE_LONG = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

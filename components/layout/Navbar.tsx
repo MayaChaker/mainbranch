@@ -16,20 +16,20 @@ export function Navbar() {
             <NavLink href="/blogs" exact={false} variant="top">~/posts</NavLink>
           </nav>
           <form
-            action="/blogs"
+            action="/search"
             role="search"
             className="flex w-full max-w-[360px] items-center gap-2.5 rounded-control border border-border bg-surface px-3.5 py-2 font-mono text-[13px] text-text-subtle transition-colors focus-within:border-accent"
           >
             <span aria-hidden="true" className="text-accent-text">❯</span>
             <label htmlFor="site-search" className="sr-only">
-              Search posts
+              Search MainBranch
             </label>
             <input
               id="site-search"
-              name="search"
+              name="q"
               type="search"
               maxLength={50}
-              placeholder="grep posts"
+              placeholder="grep anything"
               className="w-full bg-transparent text-text placeholder:text-text-subtle focus:outline-none"
             />
           </form>

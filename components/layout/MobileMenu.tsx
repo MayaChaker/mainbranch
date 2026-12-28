@@ -27,14 +27,14 @@ export function MobileMenu() {
           onClick={() => setOpen(false)}
           className="absolute inset-x-0 top-full z-40 flex flex-col gap-1 border-b border-border bg-surface p-4 shadow-lg"
         >
-          <form action="/blogs" role="search" className="mb-2" onClick={(event) => event.stopPropagation()}>
-            <label htmlFor="mobile-search" className="sr-only">Search posts</label>
+          <form action="/search" role="search" className="mb-2" onClick={(event) => event.stopPropagation()}>
+            <label htmlFor="mobile-search" className="sr-only">Search MainBranch</label>
             <input
               id="mobile-search"
-              name="search"
+              name="q"
               type="search"
               maxLength={50}
-              placeholder="Search posts"
+              placeholder="Search posts, news, people"
               className="w-full rounded-control border border-border bg-surface-muted px-3 py-2.5 focus:border-accent focus:outline-none"
             />
           </form>

@@ -1,3 +1,4 @@
+import { escapeRegex } from "@/lib/escape-regex";
 import { Story, type StoryDoc } from "@/models/Story";
 import type { StoryLabel } from "./parse";
 
@@ -90,6 +91,17 @@ export async function getStory(id: string): Promise<StoryDetail | null> {
         }
       : null,
   };
+}
+
+// Stories whose title or summary contains the search text (plain text, any case).
+export async function searchStories(search: string, limit: number): Promise<StoryCard[]> {
+  const pattern = new RegExp(escapeRegex(search), "i");
+  const docs = await Story.find({ $or: [{ title: pattern }, { summary: pattern }] })
+    .sort({ publishedAt: -1 })
+    .limit(limit)
+    .select(CARD_FIELDS)
+    .lean();
+  return docs.map(toCard);
 }
 
 // "More in #topic" on a story page: the newest other stories on the same topic.
