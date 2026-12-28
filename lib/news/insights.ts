@@ -14,7 +14,7 @@ const MAX_ROUNDS = 3;
 
 // The shape Claude must answer in. Limits (how many, how long) are applied
 // in cleanInsights, in our own code, rather than trusted to the model.
-const insightsSchema = z.object({
+export const insightsSchema = z.object({
   meaning: z.string(),
   advice: z.array(z.object({ audience: z.string(), action: z.string() })),
   pros: z.array(z.string()),

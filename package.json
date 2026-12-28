@@ -11,6 +11,7 @@
     "seed:communities": "tsx --env-file=.env.local scripts/seed-communities.ts",
     "news:sync": "tsx --env-file=.env.local scripts/sync-news.ts",
     "news:insights": "tsx --env-file=.env.local scripts/write-insights.ts",
+    "news:notes-import": "tsx --env-file=.env.local scripts/import-notes.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
