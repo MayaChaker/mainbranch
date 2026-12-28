@@ -14,6 +14,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@auth/mongodb-adapter": "^3.11.3",
     "fast-xml-parser": "^5.12.2",
     "mongodb": "^6.21.0",
