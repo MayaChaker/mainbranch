@@ -12,13 +12,26 @@ permissions: {}
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 20
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      NEWS_SYNC_SECRET: ${{ secrets.NEWS_SYNC_SECRET }}
     steps:
       - name: Call /api/news/sync
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
-          NEWS_SYNC_SECRET: ${{ secrets.NEWS_SYNC_SECRET }}
         run: |
           curl --fail-with-body --silent --show-error --max-time 90 \
             -X POST "$SITE_URL/api/news/sync" \
             -H "Authorization: Bearer $NEWS_SYNC_SECRET"
+
+      # Claude writes the notes of up to 3 new stories, one per call, so the
+      # cost stays small. A failure here does not mark the news sync as failed.
+      - name: Call /api/news/insights
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do
+            result=$(curl --fail-with-body --silent --show-error --max-time 320 \
+              -X POST "$SITE_URL/api/news/insights" \
+              -H "Authorization: Bearer $NEWS_SYNC_SECRET")
+            echo "$result"
+            case "$result" in *'"idle"'*) break ;; esac
+          done
