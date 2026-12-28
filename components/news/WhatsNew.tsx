@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import { communityColor } from "@/components/communities/CommunityIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { StoryCard } from "@/lib/news/stories";
@@ -11,6 +12,9 @@ import { StoryImage } from "./StoryImage";
 const TOPIC_ORDER = ["ai", "nextjs", "react", "nodejs", "python", "devops", "mobile"];
 // On phones the cards stack in one column; nine of them make a very long page.
 const PHONE_LIMIT = 4;
+// The page loads more stories than it shows, so a filter still fills the grid.
+const MAX_SHOWN = 9;
+const STACK = "stack";
 
 type WhatsNewProps = {
   stories: StoryCard[];
@@ -19,11 +23,42 @@ type WhatsNewProps = {
 };
 
 export function WhatsNew({ stories, commentCounts = {} }: WhatsNewProps) {
+  const { status } = useSession();
   const [topic, setTopic] = useState("all");
   const [expanded, setExpanded] = useState(false);
+  // Slugs of the communities the signed-in user joined; null until known.
+  const [stack, setStack] = useState<string[] | null>(null);
+  const picked = useRef(false);
 
+  // The page is cached for everyone, so the user's own communities are asked
+  // for in the browser. Once known, "Your stack" opens first, unless the user
+  // already picked a filter.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+    fetch("/api/users/me/communities", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { slugs: string[] } | null) => {
+        if (cancelled || !data) return;
+        setStack(data.slugs);
+        if (!picked.current && stories.some((s) => data.slugs.includes(s.community))) setTopic(STACK);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, stories]);
+
+  const inStack = stack ? stories.filter((s) => stack.includes(s.community)) : [];
   const topics = TOPIC_ORDER.filter((t) => stories.some((s) => s.topic === t));
-  const shown = topic === "all" ? stories : stories.filter((s) => s.topic === topic);
+  const chips = [...(inStack.length > 0 ? [STACK] : []), "all", ...topics];
+  const filtered = topic === STACK ? inStack : topic === "all" ? stories : stories.filter((s) => s.topic === topic);
+  const shown = filtered.slice(0, MAX_SHOWN);
+
+  function pick(next: string) {
+    picked.current = true;
+    setTopic(next);
+  }
 
   return (
     <section aria-labelledby="whats-new-title" className="flex min-w-0 flex-col gap-5">
@@ -52,18 +87,27 @@ export function WhatsNew({ stories, commentCounts = {} }: WhatsNewProps) {
       ) : (
         <>
       <div role="group" aria-label="Filter stories by topic" className="flex flex-wrap gap-2 border-b border-border pb-4">
-        {["all", ...topics].map((t) => (
+        {chips.map((t) => (
           <button
             key={t}
             type="button"
             aria-pressed={topic === t}
-            onClick={() => setTopic(t)}
+            onClick={() => pick(t)}
             className="min-h-9 rounded-full border border-border px-3.5 font-mono text-xs text-text-muted transition-colors hover:text-text aria-pressed:border-accent aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
           >
-            {t === "all" ? "All" : `#${t}`}
+            {t === STACK ? "Your stack" : t === "all" ? "All" : `#${t}`}
           </button>
         ))}
       </div>
+
+      {status === "authenticated" && stack?.length === 0 && (
+        <p className="-mt-2 text-sm text-text-muted">
+          <Link href="/communities" className="font-medium text-accent-text hover:underline">
+            Join communities
+          </Link>{" "}
+          to see the news of your stack first.
+        </p>
+      )}
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((story, i) => (

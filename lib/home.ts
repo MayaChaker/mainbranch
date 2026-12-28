@@ -22,7 +22,8 @@ export async function getHomeData(): Promise<HomeData> {
   const [communities, postCounts, stories] = await Promise.all([
     listPopularCommunities(8),
     countPostsByCommunity(),
-    listLatestStories(9),
+    // More than the 9 shown, so a "Your stack" or topic filter still fills the grid.
+    listLatestStories(18),
   ]);
   const storyCommentCounts = await countCommentsByStory(stories.map((story) => story.id));
   return { communities, postCounts, stories, storyCommentCounts };

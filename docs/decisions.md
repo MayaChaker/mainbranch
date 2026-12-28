@@ -216,3 +216,10 @@ Decision: a story can have notes: what it means, advice for developers ("if you 
 The API path is built and tested but off: `ANTHROPIC_API_KEY` is not set on Vercel, because the project has no budget for it (about 2 cents per story). The page hides the notes section when a story has none.
 Why: notes are written once, when a story is new, not when someone opens the page, so visitors never wait and the cost does not grow with traffic. Claude reads the article on Anthropic's servers, so our server never fetches an address a feed gave us. The import path gives real notes now, for free, with the same checks.
 Rejected: generating notes on page view (slow, and the cost grows with visits); user-written tips only (empty pages until there are users; may be added later); letting the AI write resource links (they can be made up).
+
+## 031 — "Your stack": the home news follows the communities you joined
+
+Date: 2026-12-28
+Decision: for a signed-in user, the "What's new" grid opens on a **Your stack** filter: stories of the communities they joined. "All" and the topic chips stay one click away. A user who joined nothing sees "Join communities to see the news of your stack first". The home page stays ISR and the same for everyone; the browser asks `GET /api/users/me/communities` (session only, `no-store`) for the user's community slugs and filters the cards. The page loads 18 stories and shows at most 9, so a filter still fills the grid. If the user already clicked a chip before the answer arrives, the filter is not changed under them.
+Why: the section is called "What's new in your stack", and joining a community should change what you see. Reading the session on the server would make the home page dynamic for every visitor; one small request after load keeps it cached and fast.
+Rejected: a dynamic, per-user home page (slower for everyone, no ISR); a separate "Following" page (one more place to look); hiding other news entirely (new users would see an empty page).
