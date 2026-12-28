@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { Story } from "@/models/Story";
-import { listLatestStories } from "./stories";
+import { getStory, listLatestStories, listRelatedStories } from "./stories";
 
 let replSet: MongoMemoryReplSet;
 
@@ -73,5 +73,56 @@ describe("listLatestStories", () => {
     for (const source of ["a", "b", "c", "d"]) await story(source, 10);
 
     expect(await listLatestStories(3)).toHaveLength(3);
+  });
+});
+
+describe("getStory", () => {
+  it("returns one story as a card", async () => {
+    const saved = await story("nextjs", 16, { topic: "nextjs", community: "nextjs" });
+
+    expect(await getStory(saved._id.toString())).toMatchObject({ id: saved._id.toString(), title: saved.title, community: "nextjs" });
+  });
+
+  it("includes Claude's notes, or null when there are none yet", async () => {
+    const insights = {
+      meaning: "It matters.",
+      advice: [{ audience: "If you use Next.js", action: "Upgrade." }],
+      pros: ["Faster"],
+      cons: ["Breaking changes"],
+      resourceIds: ["nextjs-docs"],
+      model: "claude-opus-5-6",
+      generatedAt: new Date(Date.UTC(2026, 11, 28)),
+    };
+    const withNotes = await story("nextjs", 16, { insights });
+    const without = await story("nextjs", 17);
+
+    expect((await getStory(withNotes.id))?.insights).toEqual({
+      meaning: "It matters.",
+      advice: [{ audience: "If you use Next.js", action: "Upgrade." }],
+      pros: ["Faster"],
+      cons: ["Breaking changes"],
+      resourceIds: ["nextjs-docs"],
+      model: "claude-opus-5-6",
+      generatedAt: "2026-12-28T00:00:00.000Z",
+    });
+    expect((await getStory(without.id))?.insights).toBeNull();
+  });
+
+  it("returns null for an unknown or invalid id", async () => {
+    expect(await getStory(new mongoose.Types.ObjectId().toString())).toBeNull();
+    expect(await getStory("not-an-id")).toBeNull();
+  });
+});
+
+describe("listRelatedStories", () => {
+  it("returns the newest other stories on the same topic", async () => {
+    const current = await story("a", 20, { topic: "react" });
+    await story("b", 10, { topic: "react" });
+    await story("c", 15, { topic: "react" });
+    await story("d", 25, { topic: "python" });
+
+    const related = await listRelatedStories("react", current._id.toString(), 3);
+
+    expect(related.map((s) => s.sourceName)).toEqual(["c", "b"]);
   });
 });

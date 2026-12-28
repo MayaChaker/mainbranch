@@ -22,14 +22,21 @@ export async function DELETE(_request: Request, context: Context) {
   if (!OBJECT_ID.test(id)) return notFound;
 
   await connectDB();
-  const comment = await Comment.findById(id).select("postId").lean();
+  const comment = await Comment.findById(id).select("postId storyId").lean();
   const result = await deleteComment(id, userId);
   if (result === "not-found") return notFound;
   if (result === "forbidden") {
     return NextResponse.json({ error: "You can only delete your own comments." }, { status: 403 });
   }
 
-  const post = comment ? await Post.findById(comment.postId).select("slug").lean() : null;
-  if (post) revalidatePath(`/blogs/${post.slug}`);
+  // Refresh the cached page that showed the comment: a post page, or a story
+  // page and the home page with its comment counts.
+  if (comment?.storyId) {
+    revalidatePath(`/news/${comment.storyId.toString()}`);
+    revalidatePath("/");
+  } else if (comment?.postId) {
+    const post = await Post.findById(comment.postId).select("slug").lean();
+    if (post) revalidatePath(`/blogs/${post.slug}`);
+  }
   return new Response(null, { status: 204 });
 }

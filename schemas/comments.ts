@@ -8,3 +8,10 @@ export const commentInputSchema = z.object({
 });
 
 export type CommentInput = z.infer<typeof commentInputSchema>;
+
+// On a story, a comment can answer another comment.
+export const storyCommentInputSchema = commentInputSchema.extend({
+  parentId: z.string().regex(/^[a-f0-9]{24}$/i, "Reply to a valid comment.").optional(),
+});
+
+export type StoryCommentInput = z.infer<typeof storyCommentInputSchema>;

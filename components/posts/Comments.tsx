@@ -49,8 +49,9 @@ export function Comments({ postId, slug, initialComments }: CommentsProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Could not post the comment.");
+      // A server crash can answer with an empty body: never show a JSON error.
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.comment) throw new Error(data.error ?? "Could not post the comment. Try again.");
       setComments((list) => [...list, data.comment]);
       setContent("");
       router.refresh();

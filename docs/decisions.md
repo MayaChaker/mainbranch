@@ -189,6 +189,7 @@ Rejected: making the profile page dynamic (every visit would hit the database fo
 Date: 2026-12-27
 Decision: `fsModuleCache: false` in vitest.config.mts.
 Why: Vitest 5 caches transformed files in node_modules/.vitest-cache by default. On Windows, runs failed after new test files were added ("Cannot read properties of undefined (reading 'config')") until the cache was deleted. Without the cache the whole suite takes about 13 seconds instead of 4, which is fine for correct results.
+Update 2026-12-28: a similar error ("failed to find the current suite" / "failed to find the runner") still shows up now and then on the first run after files change. Deleting `node_modules/.vite-temp` (a stale bundled config) and running again fixes it; it never failed twice in a row after that. Still to investigate.
 
 ## 028 — "What's new": news stories saved by an hourly sync
 
@@ -197,3 +198,21 @@ Decision: the home page opens, after the hero, with a "What's new" grid of image
 Why: stories are saved so a discussion keeps its story after the story leaves the feed. Vercel's free plan runs its own cron only once a day; GitHub runs one hourly for free. Fetching feeds while rendering would make the home page wait for, or fail with, the slowest site. Only stable releases are kept (canary, beta and rc are dropped; Node.js alphas show as Preview), at most two cards per source, so one busy feed cannot fill the grid.
 Security: only http(s) links and images are saved (a feed could hold `javascript:` links). Story pages are opened only on the feed's own site, so a link posted on Hacker News cannot make our server call internal addresses (SSRF). Feed HTML is turned into plain text, never rendered. Images use a plain `<img>`, not `next/image`: allowing every outside host in the image optimizer would make it an open proxy.
 Rejected: Vercel Cron (daily only on the free plan); fetching in the page (slow and fragile); official sources only (the AI world moves on news sites too); a paid news API (a key to keep secret, limits, and no need).
+
+## 029 — Story pages with a discussion and sharing
+
+Date: 2026-12-28
+Decision: each story has a page, `/news/[id]`: the image, source, date and label, the feed summary, official resources for its community, and a discussion. Comments use the existing `Comment` model: a comment belongs to a post **or** a story (`postId` XOR `storyId`, checked in a pre-validate hook), and `parentId` allows one level of replies; deleting a comment deletes its replies. A sidebar holds the source link, share buttons (the phone's share sheet, copy link, X, LinkedIn), the community and "More in #topic". `generateMetadata` gives link previews (Open Graph and X cards). The page is ISR (`revalidate 300`); the discussion fetches the newest comments with `no-store` once on screen. On phones the home page shows 4 stories and a "Show more" button.
+Why: a story is only worth opening if there is something to read and someone to talk to. One comment model for posts and stories keeps one API style, one rule for who may delete, and one place to change. One reply level keeps threads readable on a phone. Sharing points to our page, not the source, so shared links bring people to the discussion.
+Security: official resources are a fixed, hand-checked list (`lib/news/resources.ts`), never links written by an AI. A reply must belong to the same story as its parent. Only the author can delete a comment.
+Rejected: a separate StoryComment model (two copies of the same code); unlimited reply depth (hard to read on phones); sharing the source link (no discussion).
+
+## 030 — AI notes on stories, written once and stored
+
+Date: 2026-12-28
+Decision: a story can have notes: what it means, advice for developers ("if you are X, do Y"), the good and the watch-outs, and resource picks, labelled "AI summary · check the source". Two ways write them, and both pass the same checks (`cleanInsights`: at most three items per list, resource ids only from our list):
+1. The Claude API (`lib/news/insights.ts`): Claude Opus 5.6 reads the article with the `web_fetch` server tool, limited to the story's own site, and answers in a fixed JSON schema (structured outputs). Server-side fallbacks retry a declined story on another model. `POST /api/news/insights`, protected by the sync secret, writes one story per call; the hourly workflow calls it up to 3 times. A story Claude declines is not tried again; a network error is retried next hour.
+2. By hand in a Claude Code session: the articles are read, the notes are written to a JSON file and saved with `npm run news:notes-import` (stored with model "claude-code").
+The API path is built and tested but off: `ANTHROPIC_API_KEY` is not set on Vercel, because the project has no budget for it (about 2 cents per story). The page hides the notes section when a story has none.
+Why: notes are written once, when a story is new, not when someone opens the page, so visitors never wait and the cost does not grow with traffic. Claude reads the article on Anthropic's servers, so our server never fetches an address a feed gave us. The import path gives real notes now, for free, with the same checks.
+Rejected: generating notes on page view (slow, and the cost grows with visits); user-written tips only (empty pages until there are users; may be added later); letting the AI write resource links (they can be made up).

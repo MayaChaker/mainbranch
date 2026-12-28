@@ -10,10 +10,13 @@
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:communities": "tsx --env-file=.env.local scripts/seed-communities.ts",
     "news:sync": "tsx --env-file=.env.local scripts/sync-news.ts",
+    "news:insights": "tsx --env-file=.env.local scripts/write-insights.ts",
+    "news:notes-import": "tsx --env-file=.env.local scripts/import-notes.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@auth/mongodb-adapter": "^3.11.3",
     "fast-xml-parser": "^5.12.2",
     "mongodb": "^6.21.0",

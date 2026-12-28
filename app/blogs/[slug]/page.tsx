@@ -36,7 +36,7 @@ export default async function PostPage({ params }: PageProps<"/blogs/[slug]">) {
   const { slug } = await params;
   const post = await loadPost(slug);
   if (!post) notFound();
-  const comments = await listComments(post.id);
+  const comments = await listComments({ postId: post.id });
 
   return (
     <article className="mx-auto flex max-w-[760px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">

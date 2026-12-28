@@ -32,3 +32,26 @@ export const E2E_SECOND_POST = {
   content: "A short post used by the bookmark tests.",
   topics: ["testing"] as "testing"[],
 };
+
+// A news story with notes, for the story page tests. No image, so the page
+// never loads anything from outside sites.
+export const E2E_STORY = {
+  id: "665f00000000000000000101",
+  url: "https://nextjs.org/blog/e2e-story",
+  title: "Next.js ships a test release",
+  summary: "A story that exists only in the end-to-end database.",
+  image: null,
+  sourceId: "nextjs-blog",
+  sourceName: "Next.js Blog",
+  topic: "nextjs",
+  community: "nextjs",
+  label: "official" as const,
+  insights: {
+    meaning: "A test release with nothing real in it.",
+    advice: [{ audience: "If you write E2E tests", action: "Check that the notes show on the page." }],
+    pros: ["Easy to test"],
+    cons: ["Not a real release"],
+    resourceIds: ["nextjs-docs"],
+    model: "claude-code",
+  },
+};

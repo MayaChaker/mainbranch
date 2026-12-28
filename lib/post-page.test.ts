@@ -74,9 +74,9 @@ describe("comments", () => {
   it("adds comments and lists them oldest first with their author", async () => {
     const { post, author, reader } = await setup();
 
-    await addComment(post._id.toString(), reader._id.toString(), "First");
-    await addComment(post._id.toString(), author._id.toString(), "Second");
-    const comments = await listComments(post._id.toString());
+    await addComment({ postId: post._id.toString() }, reader._id.toString(), "First");
+    await addComment({ postId: post._id.toString() }, author._id.toString(), "Second");
+    const comments = await listComments({ postId: post._id.toString() });
 
     expect(comments.map((c) => [c.content, c.author.name])).toEqual([
       ["First", "Omar Saad"],
@@ -87,7 +87,8 @@ describe("comments", () => {
 
   it("lets only the author delete a comment", async () => {
     const { post, author, reader } = await setup();
-    const comment = await addComment(post._id.toString(), reader._id.toString(), "Mine");
+    const comment = await addComment({ postId: post._id.toString() }, reader._id.toString(), "Mine");
+    if (typeof comment === "string") throw new Error(comment);
 
     expect(await deleteComment(comment.id, author._id.toString())).toBe("forbidden");
     expect(await deleteComment(comment.id, reader._id.toString())).toBe("deleted");

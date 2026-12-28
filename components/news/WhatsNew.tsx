@@ -5,20 +5,22 @@ import { useState } from "react";
 import { communityColor } from "@/components/communities/CommunityIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { StoryCard } from "@/lib/news/stories";
+import { STORY_DATE, STORY_LABELS } from "./story-meta";
+import { StoryImage } from "./StoryImage";
 
 const TOPIC_ORDER = ["ai", "nextjs", "react", "nodejs", "python", "devops", "mobile"];
+// On phones the cards stack in one column; nine of them make a very long page.
+const PHONE_LIMIT = 4;
 
-const LABELS: Record<StoryCard["label"], { text: string; className: string }> = {
-  official: { text: "Official", className: "border-accent text-accent-text" },
-  preview: { text: "Preview", className: "border-[#5C4A22] text-[#E5C07B]" },
-  news: { text: "News", className: "border-border-strong text-text-muted" },
+type WhatsNewProps = {
+  stories: StoryCard[];
+  // Comments and replies per story id.
+  commentCounts?: Record<string, number>;
 };
 
-// Same text on the server and in the browser, whatever their time zones.
-const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-export function WhatsNew({ stories }: { stories: StoryCard[] }) {
+export function WhatsNew({ stories, commentCounts = {} }: WhatsNewProps) {
   const [topic, setTopic] = useState("all");
+  const [expanded, setExpanded] = useState(false);
 
   const topics = TOPIC_ORDER.filter((t) => stories.some((s) => s.topic === t));
   const shown = topic === "all" ? stories : stories.filter((s) => s.topic === topic);
@@ -64,57 +66,44 @@ export function WhatsNew({ stories }: { stories: StoryCard[] }) {
       </div>
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((story) => (
-          <li key={story.id}>
-            <StoryCardView story={story} />
+        {shown.map((story, i) => (
+          // Hidden with CSS on small screens only: laptops always see every card,
+          // and the server and the browser render the same list.
+          <li key={story.id} className={!expanded && i >= PHONE_LIMIT ? "max-sm:hidden" : undefined}>
+            <StoryCardView story={story} comments={commentCounts[story.id] ?? 0} />
           </li>
         ))}
       </ul>
+
+      {!expanded && shown.length > PHONE_LIMIT && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="min-h-11 rounded-control border border-border-strong font-medium text-text hover:bg-surface-muted sm:hidden"
+        >
+          Show {shown.length - PHONE_LIMIT} more stories
+        </button>
+      )}
         </>
       )}
     </section>
   );
 }
 
-function StoryCardView({ story }: { story: StoryCard }) {
+function StoryCardView({ story, comments }: { story: StoryCard; comments: number }) {
   const color = communityColor(story.community);
-  const label = LABELS[story.label];
-  // Some sites refuse to show their image on other sites; then we show the
-  // same panel as for a story without an image.
-  const [imageFailed, setImageFailed] = useState(false);
+  const label = STORY_LABELS[story.label];
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-container border border-border bg-surface transition-colors hover:border-border-strong">
       <Link href={`/news/${story.id}`} className="flex flex-1 flex-col">
-        {story.image && !imageFailed ? (
-          // A plain <img>: these come from many outside sites, and opening the
-          // Next.js image optimizer to all of them would make it a free proxy.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={story.image}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImageFailed(true)}
-            className="aspect-video w-full border-b border-border object-cover"
-          />
-        ) : (
-          <div
-            className="flex aspect-video w-full flex-col justify-between border-b border-border p-5"
-            style={{ backgroundColor: `${color}12` }}
-          >
-            <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-            <span className="font-mono text-2xl font-medium" style={{ color }}>
-              {story.sourceName}
-            </span>
-          </div>
-        )}
+        <StoryImage image={story.image} sourceName={story.sourceName} community={story.community} className="border-b border-border" />
         <div className="flex flex-1 flex-col gap-2.5 px-4.5 pb-3.5 pt-4">
           <span className="flex items-center gap-2 text-xs text-text-muted">
             <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
             <span className="font-medium text-text">{story.sourceName}</span>
             <span aria-hidden="true">·</span>
-            <time dateTime={story.publishedAt}>{DATE.format(new Date(story.publishedAt))}</time>
+            <time dateTime={story.publishedAt}>{STORY_DATE.format(new Date(story.publishedAt))}</time>
             <span className={`ml-auto rounded-md border px-1.5 py-0.5 font-mono text-[11px] ${label.className}`}>
               {label.text}
             </span>
@@ -136,7 +125,7 @@ function StoryCardView({ story }: { story: StoryCard }) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
           </svg>
-          Discuss
+          {comments > 0 ? `${comments} ${comments === 1 ? "comment" : "comments"}` : "Discuss"}
           <span className="sr-only">: {story.title}</span>
         </Link>
       </div>
