@@ -63,4 +63,20 @@ describe("NotificationBell", () => {
 
     expect(screen.getByRole("link", { name: "Notifications" })).toBeTruthy();
   });
+
+  it("ignores a count that comes back after the notifications were marked read", async () => {
+    let answer: (response: Response) => void = () => {};
+    fetchMock.mockReturnValue(new Promise<Response>((resolve) => (answer = resolve)));
+    render(<NotificationBell />);
+
+    // The page marks everything read before the old count arrives.
+    act(() => {
+      window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
+    });
+    await act(async () => {
+      answer(new Response(JSON.stringify({ notifications: [], unread: 1 }), { status: 200 }));
+    });
+
+    expect(screen.getByRole("link", { name: "Notifications" })).toBeTruthy();
+  });
 });

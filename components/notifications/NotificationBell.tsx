@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Sent by the notifications page after it marks everything read.
 export const NOTIFICATIONS_READ_EVENT = "mainbranch:notifications-read";
@@ -14,14 +14,19 @@ export function NotificationBell() {
   const { status } = useSession();
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
+  // Goes up each time the notifications are marked read. A count asked for
+  // before that is old news: if it comes back late, it must not bring the
+  // badge back.
+  const readCount = useRef(0);
 
   useEffect(() => {
     if (status !== "authenticated") return;
     let cancelled = false;
+    const askedAt = readCount.current;
     fetch("/api/notifications", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { unread: number } | null) => {
-        if (!cancelled && data) setUnread(data.unread);
+        if (!cancelled && data && readCount.current === askedAt) setUnread(data.unread);
       })
       .catch(() => {});
     return () => {
@@ -30,7 +35,10 @@ export function NotificationBell() {
   }, [status, pathname]);
 
   useEffect(() => {
-    const clear = () => setUnread(0);
+    const clear = () => {
+      readCount.current += 1;
+      setUnread(0);
+    };
     window.addEventListener(NOTIFICATIONS_READ_EVENT, clear);
     return () => window.removeEventListener(NOTIFICATIONS_READ_EVENT, clear);
   }, []);
