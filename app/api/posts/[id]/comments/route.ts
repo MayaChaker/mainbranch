@@ -17,7 +17,7 @@ export async function GET(_request: Request, context: Context) {
   await connectDB();
   const exists = await Post.exists({ _id: id });
   if (!exists) return NextResponse.json({ error: "Post not found." }, { status: 404 });
-  return NextResponse.json({ comments: await listComments(id) }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ comments: await listComments({ postId: id }) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request, context: Context) {
@@ -50,7 +50,7 @@ export async function POST(request: Request, context: Context) {
   if (!post) return notFound;
 
   // The author is the signed-in user; any id sent in the body is ignored.
-  const comment = await addComment(id, userId, parsed.data.content);
+  const comment = await addComment({ postId: id }, userId, parsed.data.content);
   revalidatePath(`/blogs/${post.slug}`);
   return NextResponse.json({ comment }, { status: 201 });
 }

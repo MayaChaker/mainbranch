@@ -2,17 +2,31 @@ import { Types } from "mongoose";
 import { Comment } from "@/models/Comment";
 import { User } from "@/models/User";
 
+// What a comment belongs to: a post or a news story.
+export type CommentTarget = { postId: string } | { storyId: string };
+
 export type CommentView = {
   id: string;
   content: string;
   createdAt: string;
   authorId: string;
+  // The top comment this one answers, or null for a top comment.
+  parentId: string | null;
   author: { name: string; username: string | null; image: string | null };
 };
 
-export async function listComments(postId: string): Promise<CommentView[]> {
+const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+function targetFilter(target: CommentTarget) {
+  return "postId" in target
+    ? { postId: new Types.ObjectId(target.postId) }
+    : { storyId: new Types.ObjectId(target.storyId) };
+}
+
+// Oldest first, replies included; the page groups replies under their comment.
+export async function listComments(target: CommentTarget): Promise<CommentView[]> {
   return Comment.aggregate<CommentView>([
-    { $match: { postId: new Types.ObjectId(postId) } },
+    { $match: targetFilter(target) },
     { $sort: { createdAt: 1, _id: 1 } },
     {
       $lookup: {
@@ -30,6 +44,7 @@ export async function listComments(postId: string): Promise<CommentView[]> {
         content: 1,
         createdAt: { $dateToString: { date: "$createdAt" } },
         authorId: { $toString: "$authorId" },
+        parentId: { $ifNull: [{ $toString: "$parentId" }, null] },
         author: {
           name: { $ifNull: [{ $first: "$authorDocs.name" }, { $ifNull: [{ $first: "$authorDocs.username" }, "A developer"] }] },
           username: { $ifNull: [{ $first: "$authorDocs.username" }, null] },
@@ -40,12 +55,29 @@ export async function listComments(postId: string): Promise<CommentView[]> {
   ]);
 }
 
-export async function addComment(postId: string, authorId: string, content: string): Promise<CommentView> {
-  const comment = await Comment.create({ postId, authorId, content });
-  const [view] = (await listComments(postId)).filter((c) => c.id === comment._id.toString());
+// Adds a comment, or a reply when parentId is given. The parent must be on the
+// same post or story. A reply to a reply goes under the same top comment, so
+// threads stay one level deep and readable on a phone.
+export async function addComment(
+  target: CommentTarget,
+  authorId: string,
+  content: string,
+  parentId?: string,
+): Promise<CommentView | "parent-not-found"> {
+  let topId: Types.ObjectId | null = null;
+  if (parentId) {
+    if (!OBJECT_ID.test(parentId)) return "parent-not-found";
+    const parent = await Comment.findOne({ _id: parentId, ...targetFilter(target) }).select("parentId").lean();
+    if (!parent) return "parent-not-found";
+    topId = parent.parentId ?? parent._id;
+  }
+
+  const comment = await Comment.create({ ...targetFilter(target), authorId, content, parentId: topId });
+  const [view] = (await listComments(target)).filter((c) => c.id === comment._id.toString());
   return view;
 }
 
+// Only the author may delete a comment. Its replies go with it.
 export async function deleteComment(
   commentId: string,
   userId: string,
@@ -53,6 +85,19 @@ export async function deleteComment(
   const comment = await Comment.findById(commentId).select("authorId").lean();
   if (!comment) return "not-found";
   if (comment.authorId.toString() !== userId) return "forbidden";
-  await Comment.deleteOne({ _id: commentId });
+  await Comment.deleteMany({ $or: [{ _id: comment._id }, { parentId: comment._id }] });
   return "deleted";
+}
+
+// Comments and replies per story, for the "N comments" on the story cards.
+// Stories with none are left out.
+export async function countCommentsByStory(storyIds: string[]): Promise<Record<string, number>> {
+  const ids = storyIds.filter((id) => OBJECT_ID.test(id)).map((id) => new Types.ObjectId(id));
+  if (ids.length === 0) return {};
+
+  const rows = await Comment.aggregate<{ _id: Types.ObjectId; count: number }>([
+    { $match: { storyId: { $in: ids } } },
+    { $group: { _id: "$storyId", count: { $sum: 1 } } },
+  ]);
+  return Object.fromEntries(rows.map((row) => [row._id.toString(), row.count]));
 }
