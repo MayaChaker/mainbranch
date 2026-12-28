@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const PROTECTED_PAGES = [
   "/dashboard",
   "/bookmarks",
+  "/notifications",
   "/settings",
   "/create",
   "/blogs/hello-world/edit",

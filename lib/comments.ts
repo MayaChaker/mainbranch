@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { Comment } from "@/models/Comment";
 import { User } from "@/models/User";
+import { deleteNotificationsFor, notifyAboutComment } from "./notifications";
 
 // What a comment belongs to: a post or a news story.
 export type CommentTarget = { postId: string } | { storyId: string };
@@ -73,6 +74,7 @@ export async function addComment(
   }
 
   const comment = await Comment.create({ ...targetFilter(target), authorId, content, parentId: topId });
+  await notifyAboutComment({ commentId: comment._id, authorId, ...target, parentId: topId });
   const [view] = (await listComments(target)).filter((c) => c.id === comment._id.toString());
   return view;
 }
@@ -85,7 +87,10 @@ export async function deleteComment(
   const comment = await Comment.findById(commentId).select("authorId").lean();
   if (!comment) return "not-found";
   if (comment.authorId.toString() !== userId) return "forbidden";
-  await Comment.deleteMany({ $or: [{ _id: comment._id }, { parentId: comment._id }] });
+  const thread = await Comment.find({ $or: [{ _id: comment._id }, { parentId: comment._id }] }).select("_id").lean();
+  const ids = thread.map((c) => c._id);
+  await Comment.deleteMany({ _id: { $in: ids } });
+  await deleteNotificationsFor(ids);
   return "deleted";
 }
 

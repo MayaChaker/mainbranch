@@ -216,3 +216,25 @@ Decision: a story can have notes: what it means, advice for developers ("if you 
 The API path is built and tested but off: `ANTHROPIC_API_KEY` is not set on Vercel, because the project has no budget for it (about 2 cents per story). The page hides the notes section when a story has none.
 Why: notes are written once, when a story is new, not when someone opens the page, so visitors never wait and the cost does not grow with traffic. Claude reads the article on Anthropic's servers, so our server never fetches an address a feed gave us. The import path gives real notes now, for free, with the same checks.
 Rejected: generating notes on page view (slow, and the cost grows with visits); user-written tips only (empty pages until there are users; may be added later); letting the AI write resource links (they can be made up).
+
+## 031 — "Your stack": the home news follows the communities you joined
+
+Date: 2026-12-28
+Decision: for a signed-in user, the "What's new" grid opens on a **Your stack** filter: stories of the communities they joined. "All" and the topic chips stay one click away. A user who joined nothing sees "Join communities to see the news of your stack first". The home page stays ISR and the same for everyone; the browser asks `GET /api/users/me/communities` (session only, `no-store`) for the user's community slugs and filters the cards. The page loads 18 stories and shows at most 9, so a filter still fills the grid. If the user already clicked a chip before the answer arrives, the filter is not changed under them.
+Why: the section is called "What's new in your stack", and joining a community should change what you see. Reading the session on the server would make the home page dynamic for every visitor; one small request after load keeps it cached and fast.
+Rejected: a dynamic, per-user home page (slower for everyone, no ISR); a separate "Following" page (one more place to look); hiding other news entirely (new users would see an empty page).
+
+## 032 — One search for posts, news, communities and developers
+
+Date: 2026-12-28
+Decision: the navbar search ("grep anything") and the mobile menu search open `/search?q=`, a page with four sections: posts, news, communities and developers. `lib/search.ts` runs the four lookups at the same time (`Promise.all`) and shows 5 results per section; posts and communities link to their own pages ("See all") with the same search. Posts and communities reuse their existing search; news match the title or summary; developers match the name, username or bio, and only people with a public profile (a username) appear. The text is always matched as plain text (`escapeRegex`) and is at most 50 characters. News dates show the year, because a search mixes old and new stories.
+Why: a developer looking for "react" wants the posts, the news, the community and the people who work with it, not to guess which page to search first. Reusing the existing searches keeps one behaviour per kind of content.
+Security: only public fields of people are read (never the email). Plain-text matching means a query like `.*` cannot match everything or slow the database down.
+Rejected: MongoDB Atlas Search (better ranking, but a search index to set up and explain, for a small amount of data); searching inside post bodies (slow without a text index, and titles and summaries are enough to find a post).
+
+## 033 — Notifications for comments and replies, without a live connection
+
+Date: 2026-12-28
+Decision: a `Notification` is created when someone comments on your post ("post-comment") or replies to your comment ("comment-reply"). Nobody is notified about their own comment, and a new top-level comment on a story notifies nobody (stories have no author on MainBranch). Notifications are created inside `addComment` and deleted inside `deleteComment` (with the comment's replies), so every API that adds or removes a comment keeps them right. A bell in the navbar (desktop and phones) shows the unread count, asked for with `GET /api/notifications` on every page change. `/notifications` lists the 50 newest; once the page is on screen, it calls `POST /api/notifications/read` and the bell clears. The list is read in four queries whatever its length (notifications, then people, posts and stories in parallel).
+Why: replies only matter if people know about them; this is what brings someone back to a discussion. Creating them next to the comment means no route can forget. Marking read with a POST from the browser, not while rendering the page, means a prefetched link to /notifications cannot mark anything read.
+Rejected: live updates with WebSockets or server-sent events (needs a server that stays connected; Vercel functions are short-lived, and a refresh on every page is enough here); polling every few seconds (requests for nothing most of the time); email notifications (an email service and unsubscribe rules, later maybe).
