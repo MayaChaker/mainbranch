@@ -55,3 +55,18 @@ export const E2E_STORY = {
     model: "claude-code",
   },
 };
+
+// Notifications: per project, an author with a post and a reader who comments
+// on it, so desktop and mobile never count each other's notifications.
+const notifyPair = (project: "desktop" | "mobile", n: number) => ({
+  author: { id: `665f0000000000000000002${n}`, name: `${project} Author`, email: `${project}.author@example.com`, username: `${project}-author` },
+  reader: { id: `665f0000000000000000003${n}`, name: `${project} Reader`, email: `${project}.reader@example.com`, username: `${project}-reader` },
+  post: {
+    title: `A ${project} post with replies`,
+    slug: `a-${project}-post-with-replies`,
+    excerpt: "A post that gets a comment in the notification test.",
+    content: "This post exists only in the end-to-end database.",
+    topics: ["testing"] as "testing"[],
+  },
+});
+export const E2E_NOTIFY = { desktop: notifyPair("desktop", 1), mobile: notifyPair("mobile", 2) };

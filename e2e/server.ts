@@ -6,7 +6,7 @@ import { User } from "@/models/User";
 import { Post } from "@/models/Post";
 import { Story } from "@/models/Story";
 import { COMMUNITIES } from "../scripts/seed-data";
-import { E2E_AUTH_SECRET, E2E_PORT, E2E_POST, E2E_SECOND_POST, E2E_SETTINGS_USERS, E2E_STORY, E2E_USER } from "./support/constants";
+import { E2E_AUTH_SECRET, E2E_PORT, E2E_POST, E2E_SECOND_POST, E2E_SETTINGS_USERS, E2E_NOTIFY, E2E_STORY, E2E_USER } from "./support/constants";
 
 async function main() {
   const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
@@ -29,6 +29,13 @@ async function main() {
       communityId: communityIds.get("react"),
       authorId: new mongoose.Types.ObjectId(E2E_USER.id),
     });
+  }
+  for (const { author, reader, post } of Object.values(E2E_NOTIFY)) {
+    await User.create([
+      { ...author, _id: new mongoose.Types.ObjectId(author.id) },
+      { ...reader, _id: new mongoose.Types.ObjectId(reader.id) },
+    ]);
+    await Post.create({ ...post, communityId: communityIds.get("react"), authorId: new mongoose.Types.ObjectId(author.id) });
   }
   const now = new Date();
   await Story.create({

@@ -2,6 +2,7 @@ import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { AuthStatus } from "./AuthStatus";
 import { NavLink } from "./NavLink";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 // Same columns as PageShell, so on app pages the search sits above the content.
 export function Navbar() {
@@ -35,6 +36,7 @@ export function Navbar() {
           </form>
         </div>
         <div className="col-start-3 flex items-center justify-end gap-2.5">
+          <NotificationBell />
           <div className="hidden items-center gap-2.5 md:flex">
             <AuthStatus />
           </div>

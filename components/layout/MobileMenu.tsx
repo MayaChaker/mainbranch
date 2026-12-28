@@ -49,6 +49,7 @@ export function MobileMenu() {
                 Write a post
               </Link>
               <NavLink href="/dashboard">Dashboard</NavLink>
+              <NavLink href="/notifications">Notifications</NavLink>
               {username && <NavLink href={`/profile/${username}`}>Profile</NavLink>}
               <NavLink href="/bookmarks">Bookmarks</NavLink>
               <NavLink href="/settings">Settings</NavLink>
