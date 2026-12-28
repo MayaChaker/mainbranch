@@ -58,6 +58,12 @@ export const COMMUNITIES: SeedCommunity[] = [
     topics: ["python", "django", "machine-learning"],
   },
   {
+    name: "AI & Machine Learning",
+    slug: "ai",
+    description: "LLMs, agents and models, and how developers build with them.",
+    topics: ["machine-learning", "python"],
+  },
+  {
     name: "DevOps & Cloud",
     slug: "devops",
     description: "Git workflows, containers, CI/CD and deployment.",
