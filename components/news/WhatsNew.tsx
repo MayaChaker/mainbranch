@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { communityColor } from "@/components/communities/CommunityIcon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { StoryCard } from "@/lib/news/stories";
 
 const TOPIC_ORDER = ["ai", "nextjs", "react", "nodejs", "python", "devops", "mobile"];
@@ -19,13 +20,11 @@ const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", 
 export function WhatsNew({ stories }: { stories: StoryCard[] }) {
   const [topic, setTopic] = useState("all");
 
-  if (stories.length === 0) return null;
-
   const topics = TOPIC_ORDER.filter((t) => stories.some((s) => s.topic === t));
   const shown = topic === "all" ? stories : stories.filter((s) => s.topic === topic);
 
   return (
-    <section aria-labelledby="whats-new-title" className="mx-auto flex max-w-[1240px] flex-col gap-5 px-4 pt-10 md:px-6">
+    <section aria-labelledby="whats-new-title" className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <p className="font-mono text-[13px] text-accent-text">~/whats-new</p>
@@ -38,6 +37,18 @@ export function WhatsNew({ stories }: { stories: StoryCard[] }) {
         </div>
       </div>
 
+      {stories.length === 0 ? (
+        <EmptyState
+          title="No news yet"
+          description="New releases and AI news from official sources will show here."
+          action={
+            <Link href="/communities" className="font-medium text-accent-text hover:underline">
+              Browse communities
+            </Link>
+          }
+        />
+      ) : (
+        <>
       <div role="group" aria-label="Filter stories by topic" className="flex flex-wrap gap-2 border-b border-border pb-4">
         {["all", ...topics].map((t) => (
           <button
@@ -59,6 +70,8 @@ export function WhatsNew({ stories }: { stories: StoryCard[] }) {
           </li>
         ))}
       </ul>
+        </>
+      )}
     </section>
   );
 }

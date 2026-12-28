@@ -1,16 +1,15 @@
 import { connectDB } from "@/lib/db";
 import { listPopularCommunities, type CommunityListItem } from "@/lib/communities";
 import { listLatestStories, type StoryCard } from "@/lib/news/stories";
-import { countPostsByCommunity, listLatestPosts, type PostPreview } from "@/lib/posts";
+import { countPostsByCommunity } from "@/lib/posts";
 
 export type HomeData = {
   communities: CommunityListItem[];
-  posts: PostPreview[];
   postCounts: Record<string, number>;
   stories: StoryCard[];
 };
 
-const EMPTY: HomeData = { communities: [], posts: [], postCounts: {}, stories: [] };
+const EMPTY: HomeData = { communities: [], postCounts: {}, stories: [] };
 
 export async function getHomeData(): Promise<HomeData> {
   // CI builds run without a database. The page is then built without
@@ -18,11 +17,10 @@ export async function getHomeData(): Promise<HomeData> {
   if (!process.env.MONGODB_URI) return EMPTY;
 
   await connectDB();
-  const [communities, posts, postCounts, stories] = await Promise.all([
+  const [communities, postCounts, stories] = await Promise.all([
     listPopularCommunities(8),
-    listLatestPosts(10),
     countPostsByCommunity(),
     listLatestStories(9),
   ]);
-  return { communities, posts, postCounts, stories };
+  return { communities, postCounts, stories };
 }
