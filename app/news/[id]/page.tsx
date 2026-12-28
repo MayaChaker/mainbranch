@@ -6,6 +6,7 @@ import { CommunityIcon, communityColor } from "@/components/communities/Communit
 import { ShareButtons } from "@/components/news/ShareButtons";
 import { StoryDiscussion } from "@/components/news/StoryDiscussion";
 import { StoryImage } from "@/components/news/StoryImage";
+import { StoryNotes } from "@/components/news/StoryNotes";
 import { STORY_DATE, STORY_DATE_LONG, STORY_LABELS } from "@/components/news/story-meta";
 import { listComments } from "@/lib/comments";
 import { connectDB } from "@/lib/db";
@@ -61,7 +62,11 @@ export default async function StoryPage({ params }: PageProps<"/news/[id]">) {
     listRelatedStories(story.topic, story.id, 3),
   ]);
   const label = STORY_LABELS[story.label];
-  const resources = resourcesFor(story.community);
+  // The resources Claude picked for this story come first; the list itself
+  // is always ours (lib/news/resources.ts).
+  const picked = story.insights?.resourceIds ?? [];
+  const rank = (id: string) => (picked.includes(id) ? picked.indexOf(id) : picked.length);
+  const resources = resourcesFor(story.community).toSorted((a, b) => rank(a.id) - rank(b.id));
   const domain = new URL(story.url).hostname.replace(/^www\./, "");
 
   return (
@@ -100,6 +105,8 @@ export default async function StoryPage({ params }: PageProps<"/news/[id]">) {
             <p className="text-[13px] text-text-subtle">From {story.sourceName}&apos;s own feed. The full story is on {domain}.</p>
           </section>
         )}
+
+        {story.insights && <StoryNotes notes={story.insights} domain={domain} />}
 
         {resources.length > 0 && (
           <section aria-labelledby="resources-title" className="flex flex-col gap-3 rounded-container border border-border bg-surface p-5 md:p-6">

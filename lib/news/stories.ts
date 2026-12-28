@@ -56,11 +56,40 @@ export async function listLatestStories(limit = 9): Promise<StoryCard[]> {
   return cards;
 }
 
+// Claude's notes as the story page shows them (see lib/news/insights.ts).
+export type StoryNotes = {
+  meaning: string;
+  advice: { audience: string; action: string }[];
+  pros: string[];
+  cons: string[];
+  resourceIds: string[];
+  model: string;
+  generatedAt: string;
+};
+
+export type StoryDetail = StoryCard & { insights: StoryNotes | null };
+
 // One story for its page, or null when the id is unknown or not an id.
-export async function getStory(id: string): Promise<StoryCard | null> {
+export async function getStory(id: string): Promise<StoryDetail | null> {
   if (!OBJECT_ID.test(id)) return null;
-  const doc = await Story.findById(id).select(CARD_FIELDS).lean();
-  return doc ? toCard(doc) : null;
+  const doc = await Story.findById(id).select(`${CARD_FIELDS} insights`).lean();
+  if (!doc) return null;
+
+  const notes = doc.insights;
+  return {
+    ...toCard(doc),
+    insights: notes
+      ? {
+          meaning: notes.meaning,
+          advice: notes.advice.map((a) => ({ audience: a.audience ?? "", action: a.action ?? "" })),
+          pros: [...notes.pros],
+          cons: [...notes.cons],
+          resourceIds: [...notes.resourceIds],
+          model: notes.model,
+          generatedAt: notes.generatedAt.toISOString(),
+        }
+      : null,
+  };
 }
 
 // "More in #topic" on a story page: the newest other stories on the same topic.
